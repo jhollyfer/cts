@@ -71,9 +71,6 @@ legend { padding: 0 5px; font-weight: 600 }
 .feedback { font-size: .92rem; margin: 8px 0 0 }
 .feedback:empty { margin: 0 }
 .print-answer { display: none }
-.workshop { margin-top: 24px; border: 1px solid var(--border); border-radius: 4px; padding: 12px 16px }
-.workshop > summary { font-weight: 600; cursor: pointer }
-.workshop[open] > summary { margin-bottom: 16px }
 footer { margin-top: 22px }
 footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px }
 @media (max-width: 620px) {
@@ -89,6 +86,23 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px }
   pre { white-space: pre-wrap; break-inside: avoid }
   figure, fieldset { break-inside: avoid }
 }
+main > .header { margin-bottom: 24px }
+main > .map-section { border: 0; padding-top: 0; margin-top: 0 }
+.map-section .section-title { margin-bottom: 10px }
+.map-section p { margin-top: 14px }
+.step .section-title { font: 600 clamp(18px, 3vw, 21px)/1.35 Onest, system-ui, sans-serif; letter-spacing: -.025em; text-transform: none }
+.step { --accent: var(--ink) }
+pre:focus-visible { outline-offset: 2px }
+.site-link { display: inline-block; margin: 0 0 14px }
+.index-lesson { display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: center }
+.index-lesson h2 { margin: 0; font-size: 19px }
+.index-lesson p { margin: 4px 0 0; color: var(--muted) }
+.index-lesson nav { display: flex; gap: 10px; flex-wrap: wrap }
+.index-lesson nav a { padding: 5px 10px; border: 1px solid var(--border); border-radius: 4px; text-decoration: none }
+.index-lesson nav a:hover { background: var(--subtle); border-color: var(--blue) }
+@media (max-width: 540px) {
+  .index-lesson { grid-template-columns: 1fr }
+}
 </style>
 </head>
 <body>
@@ -97,6 +111,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px }
   <h1>Aula 2 · Rotas e validação de dados com Zod</h1>
   <p>Use as primeiras rotas para criar, consultar, atualizar e remover usuários e decida o que a API deve aceitar em cada pedido.</p>
 </header>
+<section class="map-section">
+<h2 class="section-title">Mapa da requisição</h2>
 <figure class="map">
 
 <svg class="desktop" viewBox="0 0 728 70" role="img" aria-labelledby="map-desktop">
@@ -127,205 +143,25 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px }
   <rect x="6" y="5" width="308" height="44" rx="4"/> <text x="160.0" y="27.0">Cliente</text> <rect x="6" y="63" width="308" height="44" rx="4"/> <text x="160.0" y="85.0">POST /users</text> <rect x="6" y="121" width="308" height="44" rx="4"/> <text x="160.0" y="143.0">Handler</text> <rect class="focus" x="6" y="179" width="308" height="44" rx="4"/> <text x="160.0" y="201.0">safeParse</text> <rect x="6" y="237" width="308" height="44" rx="4"/> <text x="160.0" y="259.0">Lista em memória</text>
 </svg>
 </figure>
-<section class="step" aria-labelledby="section-1">
-  <h2 id="section-1" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18v12H3zM3 9h18M6 7.5h1"/></svg>
-    1. Alguém quer cadastrar Marcos
-  </h2>
-  <p>O cliente envia <code>name</code>, <code>email</code> e <code>role</code> para <code>POST /users</code>. O servidor gera um UUID e guarda o registro em uma lista. O mesmo ID serve para consultar o cadastro, mudar o perfil ou remover o usuário.</p>
-</section>
-<section class="step" aria-labelledby="section-2">
-  <h2 id="section-2" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3 2 20h20L12 3zM12 9v4m0 3v.5"/></svg>
-    2. Um JSON válido pode carregar dados inválidos
-  </h2>
-  <p>Veja o que chegaria ao handler se Marcos preenchesse mal o e-mail:</p>
-<pre><code class="language-json">{&quot;name&quot;:&quot;Marcos&quot;,&quot;email&quot;:&quot;sem-arroba&quot;,&quot;role&quot;:&quot;CLIENT&quot;}
-</code></pre>
-<p>O JSON está bem formado. Se você inserir o objeto na lista assim que ele chegar, a próxima consulta devolve um usuário com um e-mail inválido.</p>
-</section>
-<section class="step" aria-labelledby="section-3">
-  <h2 id="section-3" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="5"/><path d="m14 14 6 6"/></svg>
-    3. A entrada precisa ser conferida na chegada
-  </h2>
-  <p>As anotações TypeScript ajudam durante a edição e a checagem de tipos. O cliente envia dados por HTTP, e eles podem vir de um formulário, de outro programa ou de um <code>curl</code>. A API precisa conferir o valor recebido antes de gerar um ID e salvar o usuário.</p>
-</section>
-<section class="step" aria-labelledby="section-4">
-  <h2 id="section-4" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 5h7l4 4v10H3zM10 5v4h4M7 13h3m-3 3h4m6-7h4m-4 4h4m-4 4h4"/></svg>
-    4. Essa regra se chama schema de validação
-  </h2>
-  <p>O <strong>schema</strong> declara o formato aceito. Na aula 2, o handler chama <code>safeParse</code> para saber se os dados atendem ao schema e decide entre continuar com <code>data</code> ou responder com os problemas de <code>error.issues</code>.</p>
-</section>
-<section class="step" aria-labelledby="section-5">
-  <h2 id="section-5" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
-    5. Valide primeiro e só então escreva na lista
-  </h2>
-  <p>O cadastro usa um objeto com os três campos aceitos. A checagem acontece antes de <code>randomUUID()</code> e <code>users.push(...)</code>:</p>
-<pre><code class="language-ts">const CreateUserPayloadSchema = z.object({
-  name: z.string(),
-  email: z.email(),
-  role: z.enum([&quot;CLIENT&quot;, &quot;OWNER&quot;, &quot;MANAGER&quot;]),
-});
-
-const payload = CreateUserPayloadSchema.safeParse(request.body);
-if (!payload.success) {
-  return response.status(400).send({
-    status: 400,
-    code: &quot;INVALID_PAYLOAD&quot;,
-    cause: payload.error.issues,
-  });
-}
-
-const created = { ...payload.data, id: randomUUID() };
-users.push(created);
-return response.status(201).send(created);
-</code></pre>
-<table>
-<thead>
-<tr>
-<th>Método e caminho</th>
-<th>O que conferir</th>
-<th>Resultado esperado</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>POST /users</code></td>
-<td>Nome, e-mail e perfil no corpo</td>
-<td><code>201</code> e o usuário criado</td>
-</tr>
-<tr>
-<td><code>GET /users</code></td>
-<td>Nenhum dado obrigatório</td>
-<td><code>200</code> e a lista</td>
-</tr>
-<tr>
-<td><code>GET /users/:id</code></td>
-<td>ID no caminho</td>
-<td><code>200</code> ou <code>404</code></td>
-</tr>
-<tr>
-<td><code>PATCH /users/:id</code></td>
-<td>ID no caminho e campos opcionais no corpo</td>
-<td><code>200</code> ou <code>404</code></td>
-</tr>
-<tr>
-<td><code>DELETE /users/:id</code></td>
-<td>ID no caminho</td>
-<td><code>204</code> sem corpo ou <code>404</code></td>
-</tr>
-</tbody>
-</table>
-<p>Use o ID devolvido no <code>POST</code> para testar as três rotas que recebem <code>:id</code>. Os registros duram até o servidor reiniciar.</p><p class="key">O schema confere os dados do pedido antes de mudar a lista de usuários.</p>
-</section>
-<section class="terms" aria-labelledby="section-6">
-  <h2 id="section-6" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8m-8 4h8m-8 4h4"/></svg>
-    Termos
-  </h2>
-  <table>
-<thead>
-<tr>
-<th>Termo</th>
-<th>O que é</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Corpo da requisição</td>
-<td>Parte do pedido que carrega dados, como o JSON de cadastro.</td>
-</tr>
-<tr>
-<td>Parâmetro de caminho</td>
-<td>Valor extraído de um trecho da URL, como <code>:id</code>.</td>
-</tr>
-<tr>
-<td>Schema</td>
-<td>Definição do formato e das regras que um dado precisa atender. Evite “tipo TypeScript” quando falar da checagem em execução.</td>
-</tr>
-<tr>
-<td><code>safeParse</code></td>
-<td>Método do Zod que devolve sucesso com dados validados ou falha com os problemas.</td>
-</tr>
-<tr>
-<td>CRUD</td>
-<td>Conjunto de operações de criar, consultar, atualizar e remover.</td>
-</tr>
-<tr>
-<td>UUID</td>
-<td>Identificador gerado para localizar um registro nas rotas de consulta e alteração.</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section class="quiz" aria-labelledby="section-7">
-  <h2 id="section-7" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
-    Confira se você entendeu
-  </h2>
-
-<fieldset>
-  <legend><span class="number">1.</span> Uma requisição de cadastro vem com role igual a ADMIN. Em que ponto ela para?</legend>
-  <div class="choices"><button type="button" aria-pressed="false" data-correct="false">Na geração do UUID.</button>
-<button type="button" aria-pressed="false" data-correct="true">Na validação com safeParse.</button>
-<button type="button" aria-pressed="false" data-correct="false">Na consulta da lista.</button></div>
-  <p class="feedback" role="status" aria-live="polite"></p>
-  <p class="print-answer">O schema aceita CLIENT, OWNER ou MANAGER. O handler responde 400 antes de guardar o registro.</p>
-</fieldset>
-
-<fieldset>
-  <legend><span class="number">2.</span> Você quer mudar só o perfil de Marcos. Qual pedido preserva nome e e-mail?</legend>
-  <div class="choices"><button type="button" aria-pressed="false" data-correct="true">PATCH /users/&lt;id&gt; com {&quot;role&quot;:&quot;MANAGER&quot;}.</button>
-<button type="button" aria-pressed="false" data-correct="false">POST /users com {&quot;role&quot;:&quot;MANAGER&quot;}.</button>
-<button type="button" aria-pressed="false" data-correct="false">GET /users/&lt;id&gt;.</button></div>
-  <p class="feedback" role="status" aria-live="polite"></p>
-  <p class="print-answer">O PATCH usa o ID do usuário e aceita enviar só os campos que devem ser atualizados.</p>
-</fieldset>
-
-<fieldset>
-  <legend><span class="number">3.</span> A API respondeu 204 depois da exclusão. Onde está o JSON do usuário removido?</legend>
-  <div class="choices"><button type="button" aria-pressed="false" data-correct="false">No corpo da resposta.</button>
-<button type="button" aria-pressed="false" data-correct="false">Dentro de cause.</button>
-<button type="button" aria-pressed="false" data-correct="true">A resposta vem com corpo vazio.</button></div>
-  <p class="feedback" role="status" aria-live="polite"></p>
-  <p class="print-answer">204 significa que a operação foi concluída e a resposta não carrega conteúdo.</p>
-</fieldset>
-</section>
-<section class="sources" aria-labelledby="section-8">
-  <h2 id="section-8" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15"/></svg>
-    Fontes
-  </h2>
-  <ul>
-<li>Próxima leitura. <a href="https://zod.dev/basics">Zod · Basic usage</a></li>
-<li><a href="https://fastify.dev/docs/latest/Reference/Routes/">Fastify · Routes</a></li>
-</ul>
-</section>
-<details class="workshop">
-  <summary>Laboratório da aula 2</summary>
-  <p>O laboratório acompanha o código e as respostas que você tinha ao final da aula 2. A aula 3 muda o ponto onde a validação roda e o formato dos erros. <a href="https://github.com/jhollyfer/cts/tree/9956f7fe9e4e5023d563965386b931564cc0c91d">Veja a implementação original no GitHub</a>.</p>
+<div class="key"><p>O cliente vai cadastrar Maria em <code>POST /users</code>. Um e-mail como <code>maria</code> cabe em um JSON, mas precisa ser rejeitado antes de entrar na lista. Nos passos abaixo, cada handler usa um schema Zod e <code>safeParse</code> para conferir os dados antes de trabalhar com eles.</p></div>
+<p>O laboratório acompanha o código e as respostas que você tinha ao final da aula 2. A aula 3 muda o ponto onde a validação roda e o formato dos erros. <a href="https://github.com/jhollyfer/cts/tree/9956f7fe9e4e5023d563965386b931564cc0c91d">Veja a implementação original no GitHub</a>.</p>
 <p>Para testar as rotas já montadas, use a branch <code>completo</code> e rode:</p>
 <pre><code class="language-bash">pnpm install --frozen-lockfile
-pnpm exec tsx server.ts
+tsx server.ts
 </code></pre>
-<h3>1. Criar o arquivo de rotas</h3>
-<pre><code class="language-bash"># cria o arquivo routes.ts, onde vão ficar as rotas da aplicação
+</section>
+<section class="step"><h2 class="section-title">1. Criar o arquivo de rotas</h2><pre><code class="language-bash"># cria o arquivo routes.ts, onde vão ficar as rotas da aplicação
 # separar as rotas do server.ts deixa o projeto mais organizado:
 # o server.ts só sobe o servidor e o routes.ts cuida das rotas
 touch routes.ts
-</code></pre>
-<h3>2. Instalar o Zod</h3>
-<pre><code class="language-bash"># instala o Zod, biblioteca de validação de dados
+</code></pre></section>
+<section class="step"><h2 class="section-title">2. Instalar o Zod</h2><pre><code class="language-bash"># instala o Zod, biblioteca de validação de dados
 # usado para validar o que chega nas rotas (body, params, query)
 # e garantir que os dados têm o formato e o tipo certos
 # sem o -D porque a validação roda junto com o servidor em produção
 pnpm install zod
-</code></pre>
-<h3>3. Ajustar o tsconfig.json</h3>
-<p>O <code>tsconfig.json</code> gerado pelo <code>tsc --init</code> vem com opções bem rígidas e exige extensão <code>.js</code> nos imports. Substitua o conteúdo dele por uma configuração mínima:</p>
+</code></pre></section>
+<section class="step"><h2 class="section-title">3. Ajustar o tsconfig.json</h2><p>O <code>tsconfig.json</code> gerado pelo <code>tsc --init</code> vem com opções bem rígidas e exige extensão <code>.js</code> nos imports. Substitua o conteúdo dele por uma configuração mínima:</p>
 <pre><code class="language-json">{
   &quot;compilerOptions&quot;: {
     &quot;target&quot;: &quot;ESNext&quot;,
@@ -353,9 +189,8 @@ pnpm install zod
 <li><code>strict</code>: liga as checagens de tipo mais importantes.</li>
 <li><code>esModuleInterop</code>: facilita importar bibliotecas feitas no formato antigo (CommonJS).</li>
 <li><code>skipLibCheck</code>: não checa os tipos dentro do <code>node_modules</code>, o que deixa a checagem mais rápida.</li>
-</ul>
-<h3>4. Imports, tipos e "banco de dados"</h3>
-<p>Início do <code>routes.ts</code>:</p>
+</ul></section>
+<section class="step"><h2 class="section-title">4. Imports, tipos e &quot;banco de dados&quot;</h2><p>Início do <code>routes.ts</code>:</p>
 <pre><code class="language-ts">// importa só os tipos do Fastify (não precisa importar a função fastify aqui)
 import type { FastifyInstance, FastifyReply, FastifyRequest } from &quot;fastify&quot;;
 
@@ -380,9 +215,8 @@ type Response = FastifyReply;
 // &quot;banco de dados&quot; em memória: uma lista de usuários
 // os dados somem toda vez que o servidor reinicia
 let users: User[] = [];
-</code></pre>
-<h3>5. Criar usuário (POST /users)</h3>
-<pre><code class="language-ts">// regras de validação do corpo da requisição de criação
+</code></pre></section>
+<section class="step"><h2 class="section-title">5. Criar usuário (POST /users)</h2><pre><code class="language-ts">// regras de validação do corpo da requisição de criação
 const CreateUserPayloadSchema = z.object({
   name: z.string({
     error: &quot;O campo nome é obrigatório.&quot;, // mensagem se não vier ou não for texto
@@ -415,15 +249,13 @@ async function CreateUserHandler(request: Request, response: Response) {
   // 201 = criado com sucesso, devolve o usuário criado
   return response.status(201).send(created);
 }
-</code></pre>
-<h3>6. Listar usuários (GET /users)</h3>
-<pre><code class="language-ts">async function FindManyUserHandler(request: Request, response: Response) {
+</code></pre></section>
+<section class="step"><h2 class="section-title">6. Listar usuários (GET /users)</h2><pre><code class="language-ts">async function FindManyUserHandler(request: Request, response: Response) {
   // devolve a lista inteira (status 200 é o padrão)
   return response.send(users);
 }
-</code></pre>
-<h3>7. Buscar usuário por id (GET /users/:id)</h3>
-<pre><code class="language-ts">// regras de validação dos parâmetros da URL (o :id)
+</code></pre></section>
+<section class="step"><h2 class="section-title">7. Buscar usuário por id (GET /users/:id)</h2><pre><code class="language-ts">// regras de validação dos parâmetros da URL (o :id)
 const FindUserParamSchema = z.object({
   id: z.string(),
 });
@@ -453,9 +285,8 @@ async function FindUserByIdHandler(request: Request, response: Response) {
   // achou, devolve o usuário
   return response.status(200).send(exist);
 }
-</code></pre>
-<h3>8. Atualizar usuário (PATCH /users/:id)</h3>
-<pre><code class="language-ts">// mesmas regras do create, mas todos os campos são opcionais
+</code></pre></section>
+<section class="step"><h2 class="section-title">8. Atualizar usuário (PATCH /users/:id)</h2><pre><code class="language-ts">// mesmas regras do create, mas todos os campos são opcionais
 // (no PATCH o cliente manda só o que quer alterar)
 const UpdateUserPayloadSchema = z.object({
   name: z
@@ -516,9 +347,8 @@ async function UpdateUserHandler(request: Request, response: Response) {
 
   return response.status(200).send(updated);
 }
-</code></pre>
-<h3>9. Deletar usuário (DELETE /users/:id)</h3>
-<pre><code class="language-ts">async function DeleteUserHandler(request: Request, response: Response) {
+</code></pre></section>
+<section class="step"><h2 class="section-title">9. Deletar usuário (DELETE /users/:id)</h2><pre><code class="language-ts">async function DeleteUserHandler(request: Request, response: Response) {
   const params = FindUserParamSchema.safeParse(request.params);
 
   if (!params.success)
@@ -543,9 +373,8 @@ async function UpdateUserHandler(request: Request, response: Response) {
   // 204 = deu certo e não tem conteúdo para devolver
   return response.status(204).send();
 }
-</code></pre>
-<h3>10. Agrupar as rotas</h3>
-<pre><code class="language-ts">// função que registra todas as rotas de usuário no servidor
+</code></pre></section>
+<section class="step"><h2 class="section-title">10. Agrupar as rotas</h2><pre><code class="language-ts">// função que registra todas as rotas de usuário no servidor
 // o Fastify chama ela passando a instância do servidor
 export async function UserRoutes(route: FastifyInstance) {
   route.post(&quot;/users&quot;, CreateUserHandler); // criar
@@ -554,21 +383,19 @@ export async function UserRoutes(route: FastifyInstance) {
   route.patch(&quot;/users/:id&quot;, UpdateUserHandler); // atualizar
   route.delete(&quot;/users/:id&quot;, DeleteUserHandler); // deletar
 }
-</code></pre>
-<h3>11. Registrar as rotas no server.ts</h3>
-<p>No <code>server.ts</code>, importe as rotas e registre <strong>antes</strong> do <code>server.listen(...)</code>:</p>
+</code></pre></section>
+<section class="step"><h2 class="section-title">11. Registrar as rotas no server.ts</h2><p>No <code>server.ts</code>, importe as rotas e registre <strong>antes</strong> do <code>server.listen(...)</code>:</p>
 <pre><code class="language-ts">// importa o grupo de rotas de usuário
 import { UserRoutes } from &quot;./routes&quot;;
 
 // registra as rotas no servidor
 server.register(UserRoutes);
-</code></pre>
-<h3>12. Testar: criar usuário</h3>
-<pre><code class="language-bash">curl -X POST http://localhost:3333/users \
+</code></pre></section>
+<section class="step"><h2 class="section-title">12. Testar: criar usuário</h2><pre><code class="language-bash">curl -X POST http://localhost:3333/users \
   -H &quot;Content-Type: application/json&quot; \
   -d '{&quot;name&quot;: &quot;Maria&quot;, &quot;email&quot;: &quot;maria@email.com&quot;, &quot;role&quot;: &quot;CLIENT&quot;}'
 </code></pre>
-<p>Sucesso (status <code>201</code>):</p>
+<p>Resposta de sucesso com status <code>201</code>.</p>
 <pre><code class="language-json">{
   &quot;name&quot;: &quot;Maria&quot;,
   &quot;email&quot;: &quot;maria@email.com&quot;,
@@ -607,14 +434,13 @@ server.register(UserRoutes);
   ]
 }
 </code></pre>
-<p>Cada item do <code>cause</code> é um campo com problema: o <code>path</code> diz qual campo e o <code>message</code> diz o motivo. O <code>role</code> sai com a mensagem padrão do Zod, em inglês, porque não tem <code>error</code> personalizado no schema.</p>
-<h3>13. Testar: atualizar usuário</h3>
-<p>Use o <code>id</code> retornado na criação:</p>
+<p>Cada item do <code>cause</code> é um campo com problema: o <code>path</code> diz qual campo e o <code>message</code> diz o motivo. O <code>role</code> sai com a mensagem padrão do Zod, em inglês, porque não tem <code>error</code> personalizado no schema.</p></section>
+<section class="step"><h2 class="section-title">13. Testar: atualizar usuário</h2><p>Use o <code>id</code> retornado na criação:</p>
 <pre><code class="language-bash">curl -X PATCH http://localhost:3333/users/e7f20e26-9211-497b-ab45-894e302e8019 \
   -H &quot;Content-Type: application/json&quot; \
   -d '{&quot;name&quot;: &quot;Maria Souza&quot;, &quot;role&quot;: &quot;MANAGER&quot;}'
 </code></pre>
-<p>Sucesso (status <code>200</code>):</p>
+<p>Resposta de sucesso com status <code>200</code>.</p>
 <pre><code class="language-json">{
   &quot;name&quot;: &quot;Maria Souza&quot;,
   &quot;email&quot;: &quot;maria@email.com&quot;,
@@ -645,7 +471,7 @@ server.register(UserRoutes);
 </code></pre>
 <p>O <code>pattern</code> é a regex que o Zod usa para validar e-mail.</p>
 <p>Erro: usuário não existe (status <code>404</code>):</p>
-<pre><code class="language-bash">curl -X PATCH http://localhost:3333/users/id-que-nao-existe \
+<pre><code class="language-bash">curl -X PATCH http://localhost:3333/users/b4a1000a-5a10-4633-8a00-7d5821abaca7 \
   -H &quot;Content-Type: application/json&quot; \
   -d '{&quot;name&quot;: &quot;Maria&quot;}'
 </code></pre>
@@ -654,9 +480,8 @@ server.register(UserRoutes);
   &quot;code&quot;: &quot;NOT_FOUND&quot;,
   &quot;cause&quot;: &quot;User not found&quot;
 }
-</code></pre>
-<h3>14. routes.ts completo</h3>
-<pre><code class="language-ts">// importa só os tipos do Fastify (não precisa importar a função fastify aqui)
+</code></pre></section>
+<section class="step"><h2 class="section-title">14. routes.ts completo</h2><pre><code class="language-ts">// importa só os tipos do Fastify (não precisa importar a função fastify aqui)
 import type { FastifyInstance, FastifyReply, FastifyRequest } from &quot;fastify&quot;;
 
 // gera IDs únicos (UUID) usando o módulo nativo do Node
@@ -848,9 +673,8 @@ export async function UserRoutes(route: FastifyInstance) {
   route.patch(&quot;/users/:id&quot;, UpdateUserHandler); // atualizar
   route.delete(&quot;/users/:id&quot;, DeleteUserHandler); // deletar
 }
-</code></pre>
-<h3>15. server.ts completo</h3>
-<pre><code class="language-ts">// importa a função que cria a instância do Fastify
+</code></pre></section>
+<section class="step"><h2 class="section-title">15. server.ts completo</h2><pre><code class="language-ts">// importa a função que cria a instância do Fastify
 import fastify from &quot;fastify&quot;;
 
 // importa o grupo de rotas de usuário
@@ -891,12 +715,82 @@ server.register(UserRoutes);
 // inicia o servidor com as opções e a função de retorno
 // (as rotas precisam ser registradas antes dessa linha)
 server.listen(options, handler);
-</code></pre>
-</details>
-<footer><nav aria-label="Aulas e formatos">
-  <a href="../001-configurando-primeiro-servidor/lesson.html">Aula 1</a> <a href="../003-contrato-http-da-crud-api/lesson.html">Aula 3</a>
-  <a href="../../aulas/002-criando-primeiras-rotas.md">Versão Markdown</a>
-</nav></footer>
+</code></pre></section>
+<section class="terms"><h2 class="section-title">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8m-8 4h8m-8 4h4"/></svg>
+Termos
+</h2><table>
+<thead>
+<tr>
+<th>Termo</th>
+<th>O que é</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Corpo da requisição</td>
+<td>Parte do pedido que carrega dados, como o JSON de cadastro.</td>
+</tr>
+<tr>
+<td>Parâmetro de caminho</td>
+<td>Valor extraído de um trecho da URL, como <code>:id</code>.</td>
+</tr>
+<tr>
+<td>Schema</td>
+<td>Definição do formato e das regras que um dado precisa atender. Evite “tipo TypeScript” quando falar da checagem em execução.</td>
+</tr>
+<tr>
+<td><code>safeParse</code></td>
+<td>Método do Zod que devolve sucesso com dados validados ou falha com os problemas.</td>
+</tr>
+<tr>
+<td>CRUD</td>
+<td>Conjunto de operações de criar, consultar, atualizar e remover.</td>
+</tr>
+<tr>
+<td>UUID</td>
+<td>Identificador gerado para localizar um registro nas rotas de consulta e alteração.</td>
+</tr>
+</tbody>
+</table></section>
+<section class="quiz"><h2 class="section-title">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+Confira se você entendeu
+</h2>
+<fieldset>
+  <legend><span class="number">1.</span> Uma requisição de cadastro vem com role igual a ADMIN. Em que ponto ela para?</legend>
+  <div class="choices"><button type="button" aria-pressed="false" data-correct="false">Na geração do UUID.</button>
+<button type="button" aria-pressed="false" data-correct="true">Na validação com safeParse.</button>
+<button type="button" aria-pressed="false" data-correct="false">Na consulta da lista.</button></div>
+  <p class="feedback" role="status" aria-live="polite"></p>
+  <p class="print-answer">O schema aceita CLIENT, OWNER ou MANAGER. O handler responde 400 antes de guardar o registro.</p>
+</fieldset>
+
+<fieldset>
+  <legend><span class="number">2.</span> Você quer mudar só o perfil de Marcos. Qual pedido preserva nome e e-mail?</legend>
+  <div class="choices"><button type="button" aria-pressed="false" data-correct="true">PATCH /users/&lt;id&gt; com {&quot;role&quot;:&quot;MANAGER&quot;}.</button>
+<button type="button" aria-pressed="false" data-correct="false">POST /users com {&quot;role&quot;:&quot;MANAGER&quot;}.</button>
+<button type="button" aria-pressed="false" data-correct="false">GET /users/&lt;id&gt;.</button></div>
+  <p class="feedback" role="status" aria-live="polite"></p>
+  <p class="print-answer">O PATCH usa o ID do usuário e aceita enviar só os campos que devem ser atualizados.</p>
+</fieldset>
+
+<fieldset>
+  <legend><span class="number">3.</span> A API respondeu 204 depois da exclusão. Onde está o JSON do usuário removido?</legend>
+  <div class="choices"><button type="button" aria-pressed="false" data-correct="false">No corpo da resposta.</button>
+<button type="button" aria-pressed="false" data-correct="false">Dentro de cause.</button>
+<button type="button" aria-pressed="false" data-correct="true">A resposta vem com corpo vazio.</button></div>
+  <p class="feedback" role="status" aria-live="polite"></p>
+  <p class="print-answer">204 significa que a operação foi concluída e a resposta não carrega conteúdo.</p>
+</fieldset></section>
+<section class="sources"><h2 class="section-title">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15"/></svg>
+Fontes
+</h2><ul>
+<li>Próxima leitura. <a href="https://zod.dev/basics">Zod · Basic usage</a></li>
+<li><a href="https://fastify.dev/docs/latest/Reference/Routes/">Fastify · Routes</a></li>
+</ul></section>
+<footer><nav aria-label="Aulas e formatos"><a href="../../index.html">Índice das aulas</a> <a href="https://github.com/jhollyfer/cts/blob/completo/aulas/002-criando-primeiras-rotas.md">Versão Markdown</a> <a href="../001-configurando-primeiro-servidor/lesson.html">Aula 1</a> <a href="../003-contrato-http-da-crud-api/lesson.html">Aula 3</a></nav></footer>
 </main>
 <script>
 document.querySelectorAll(".choices button").forEach((button) => {

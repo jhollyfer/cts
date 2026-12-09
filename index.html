@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Aulas de Fastify com TypeScript</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=Oxanium:wght@600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --ink: #1b2632; --body: #263444; --muted: #4a5d72;
+  --line: #e3e8ed; --border: #cbd3db; --subtle: #f5f7f9; --blue: #3767a8;
+  --sand: #fcfaf7; --sand-line: #e6d5c1; --sand-text: #5b4630; --result: #c9a96e;
+  --purple: #5a4bd1; --right: #2f8a5b; --wrong: #b83a31;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: #fff; color: var(--body); font: 16px/1.65 Onest, system-ui, sans-serif }
+main { width: min(760px, calc(100% - 32px)); margin: 0 auto; padding: 48px 0 64px }
+h1 { margin: 0; font-size: clamp(24px, 4.2vw, 30px); line-height: 1.2; font-weight: 700 }
+h1, h2, h3 { color: var(--ink); letter-spacing: -.03em; text-wrap: balance }
+h2, h3 { font-weight: 600 }
+h3 { margin-top: 28px; font-size: 19px }
+.header > p { margin: 12px 0 20px; color: var(--muted) }
+section { border-top: 1px solid var(--line); padding-top: 22px; margin-top: 28px; --accent: var(--blue) }
+section:nth-of-type(2) { --accent: #8a6117 }
+section:nth-of-type(3), section.terms { --accent: var(--purple) }
+section:nth-of-type(4) { --accent: #216c46 }
+section:nth-of-type(5) { --accent: #0c717a }
+section.sources { --accent: #8a6a3f }
+.section-title {
+  margin: 0 0 16px; display: flex; align-items: center; gap: 10px;
+  font: 600 12px/1.4 Oxanium, system-ui, sans-serif; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--accent);
+}
+.section-title svg {
+  flex: 0 0 26px; width: 26px; height: 26px; padding: 5px; border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 12%, white);
+}
+p { margin: 0 0 13px }
+a { color: #23548d; text-underline-offset: 3px }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px }
+figure { margin: 0 }
+.map { padding: 8px 12px; background: var(--subtle); border: 1px solid var(--line); border-radius: 4px }
+.map svg { display: block; width: 100%; height: auto }
+.map .mobile { display: none }
+.map rect { fill: white; stroke: var(--border) }
+.map rect.focus { fill: var(--sand); stroke: var(--result) }
+.map text { fill: var(--ink); text-anchor: middle; dominant-baseline: middle; font: 500 13px Onest, system-ui, sans-serif }
+.map .data { stroke: var(--blue); fill: none }
+.map .result { stroke: var(--result); fill: none }
+.map marker path { fill: var(--blue) }
+.map marker.return path { fill: var(--result) }
+code, pre, .number { font-family: var(--mono); font-variant-numeric: tabular-nums }
+code { font-size: .9em; overflow-wrap: anywhere; background: var(--subtle); padding: .12em .22em; border-radius: 4px }
+pre { background: #0f161e; color: #d9dfe5; border: 1px solid #0f161e; border-radius: 4px; padding: 15px; overflow-x: auto; line-height: 1.5 }
+pre code { background: none; padding: 0 }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: .94rem }
+th, td { text-align: left; vertical-align: top; border: 1px solid var(--line); padding: 8px 10px; overflow-wrap: anywhere }
+th { background: var(--subtle); color: var(--ink); font-weight: 600 }
+.terms td:first-child { color: var(--purple); font-weight: 600; width: 28% }
+.key { margin-top: 20px; border: 1px solid var(--sand-line); border-radius: 4px; background: var(--sand); color: var(--sand-text); padding: 14px }
+fieldset { margin: 0 0 16px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; min-inline-size: 0 }
+legend { padding: 0 5px; font-weight: 600 }
+.choices { display: grid; gap: 7px }
+.choices button { width: 100%; text-align: left; border: 1px solid var(--border); background: #fff; color: var(--body); border-radius: 4px; padding: 8px 10px; font: 500 15px/1.5 Onest, system-ui, sans-serif; cursor: pointer }
+.choices button:hover { background: var(--subtle) }
+.choices button[data-state="right"] { color: #1c5d3c; border-color: var(--right); background: #e3f3ea }
+.choices button[data-state="wrong"] { color: #86291f; border-color: var(--wrong); background: #fbe6e3 }
+.feedback { font-size: .92rem; margin: 8px 0 0 }
+.feedback:empty { margin: 0 }
+.print-answer { display: none }
+footer { margin-top: 22px }
+footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px }
+@media (max-width: 620px) {
+  main { padding-top: 24px }
+  .map .desktop { display: none }
+  .map .mobile { display: block; max-width: 350px; margin-inline: auto }
+}
+@media print {
+  main { width: 100%; margin: 0; padding: 0 }
+  .map .desktop { display: block }
+  .map .mobile, .choices, .feedback, footer { display: none }
+  .print-answer { display: block }
+  pre { white-space: pre-wrap; break-inside: avoid }
+  figure, fieldset { break-inside: avoid }
+}
+main > .header { margin-bottom: 24px }
+main > .map-section { border: 0; padding-top: 0; margin-top: 0 }
+.map-section .section-title { margin-bottom: 10px }
+.map-section p { margin-top: 14px }
+.step .section-title { font: 600 clamp(18px, 3vw, 21px)/1.35 Onest, system-ui, sans-serif; letter-spacing: -.025em; text-transform: none }
+.step { --accent: var(--ink) }
+pre:focus-visible { outline-offset: 2px }
+.site-link { display: inline-block; margin: 0 0 14px }
+.index-lesson { display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: center }
+.index-lesson h2 { margin: 0; font-size: 19px }
+.index-lesson p { margin: 4px 0 0; color: var(--muted) }
+.index-lesson nav { display: flex; gap: 10px; flex-wrap: wrap }
+.index-lesson nav a { padding: 5px 10px; border: 1px solid var(--border); border-radius: 4px; text-decoration: none }
+.index-lesson nav a:hover { background: var(--subtle); border-color: var(--blue) }
+@media (max-width: 540px) {
+  .index-lesson { grid-template-columns: 1fr }
+}
+</style>
+</head>
+<body>
+<main>
+<header class="header"><h1>Aulas de Fastify com TypeScript</h1></header>
+<section class="index-lesson" aria-labelledby="aula-1">
+  <div>
+    <h2 id="aula-1">Aula 1 · Sua primeira rota com Fastify</h2>
+    <p>Monte um servidor local e acompanhe o caminho de um <code>GET /</code> até a resposta <code>Hello World!</code>.</p>
+  </div>
+  <nav aria-label="Formatos da aula 1">
+    <a href="lessons/001-configurando-primeiro-servidor/lesson.html" aria-label="Aula 1 em HTML">HTML</a>
+    <a href="https://github.com/jhollyfer/cts/blob/completo/aulas/001-configurando-primeiro-servidor.md" aria-label="Aula 1 em Markdown">Markdown</a>
+  </nav>
+</section>
+<section class="index-lesson" aria-labelledby="aula-2">
+  <div>
+    <h2 id="aula-2">Aula 2 · Rotas e validação de dados com Zod</h2>
+    <p>Use as primeiras rotas para criar, consultar, atualizar e remover usuários e decida o que a API deve aceitar em cada pedido.</p>
+  </div>
+  <nav aria-label="Formatos da aula 2">
+    <a href="lessons/002-criando-primeiras-rotas/lesson.html" aria-label="Aula 2 em HTML">HTML</a>
+    <a href="https://github.com/jhollyfer/cts/blob/completo/aulas/002-criando-primeiras-rotas.md" aria-label="Aula 2 em Markdown">Markdown</a>
+  </nav>
+</section>
+<section class="index-lesson" aria-labelledby="aula-3">
+  <div>
+    <h2 id="aula-3">Aula 3 · Validando e documentando as rotas com Zod</h2>
+    <p>Continue o CRUD de usuários da aula 2. Os schemas de <code>routes.ts</code> vão validar as requisições, conferir as respostas e gerar o OpenAPI que o Scalar exibe.</p>
+  </div>
+  <nav aria-label="Formatos da aula 3">
+    <a href="lessons/003-contrato-http-da-crud-api/lesson.html" aria-label="Aula 3 em HTML">HTML</a>
+    <a href="https://github.com/jhollyfer/cts/blob/completo/aulas/003-contrato-http-da-crud-api.md" aria-label="Aula 3 em Markdown">Markdown</a>
+  </nav>
+</section>
+</main>
+</body>
+</html>

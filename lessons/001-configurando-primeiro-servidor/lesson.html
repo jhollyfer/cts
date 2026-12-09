@@ -71,9 +71,6 @@ legend { padding: 0 5px; font-weight: 600 }
 .feedback { font-size: .92rem; margin: 8px 0 0 }
 .feedback:empty { margin: 0 }
 .print-answer { display: none }
-.workshop { margin-top: 24px; border: 1px solid var(--border); border-radius: 4px; padding: 12px 16px }
-.workshop > summary { font-weight: 600; cursor: pointer }
-.workshop[open] > summary { margin-bottom: 16px }
 footer { margin-top: 22px }
 footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px }
 @media (max-width: 620px) {
@@ -89,6 +86,23 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px }
   pre { white-space: pre-wrap; break-inside: avoid }
   figure, fieldset { break-inside: avoid }
 }
+main > .header { margin-bottom: 24px }
+main > .map-section { border: 0; padding-top: 0; margin-top: 0 }
+.map-section .section-title { margin-bottom: 10px }
+.map-section p { margin-top: 14px }
+.step .section-title { font: 600 clamp(18px, 3vw, 21px)/1.35 Onest, system-ui, sans-serif; letter-spacing: -.025em; text-transform: none }
+.step { --accent: var(--ink) }
+pre:focus-visible { outline-offset: 2px }
+.site-link { display: inline-block; margin: 0 0 14px }
+.index-lesson { display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: center }
+.index-lesson h2 { margin: 0; font-size: 19px }
+.index-lesson p { margin: 4px 0 0; color: var(--muted) }
+.index-lesson nav { display: flex; gap: 10px; flex-wrap: wrap }
+.index-lesson nav a { padding: 5px 10px; border: 1px solid var(--border); border-radius: 4px; text-decoration: none }
+.index-lesson nav a:hover { background: var(--subtle); border-color: var(--blue) }
+@media (max-width: 540px) {
+  .index-lesson { grid-template-columns: 1fr }
+}
 </style>
 </head>
 <body>
@@ -97,6 +111,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px }
   <h1>Aula 1 · Sua primeira rota com Fastify</h1>
   <p>Monte um servidor local e acompanhe o caminho de um <code>GET /</code> até a resposta <code>Hello World!</code>.</p>
 </header>
+<section class="map-section">
+<h2 class="section-title">Mapa da requisição</h2>
 <figure class="map">
 
 <svg class="desktop" viewBox="0 0 728 70" role="img" aria-labelledby="map-desktop">
@@ -127,56 +143,177 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px }
   <rect x="6" y="5" width="308" height="44" rx="4"/> <text x="160.0" y="27.0">Navegador / curl</text> <rect x="6" y="63" width="308" height="44" rx="4"/> <text x="160.0" y="85.0">GET /</text> <rect class="focus" x="6" y="121" width="308" height="44" rx="4"/> <text x="160.0" y="143.0">Rota Fastify</text> <rect x="6" y="179" width="308" height="44" rx="4"/> <text x="160.0" y="201.0">Handler</text> <rect x="6" y="237" width="308" height="44" rx="4"/> <text x="160.0" y="259.0">200 Hello World!</text>
 </svg>
 </figure>
-<section class="step" aria-labelledby="section-1">
-  <h2 id="section-1" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18v12H3zM3 9h18M6 7.5h1"/></svg>
-    1. O navegador quer uma resposta
-  </h2>
-  <p>Você está iniciando uma API para cadastro de usuários. Antes de criar o cadastro, faça o navegador confirmar que existe um programa atendendo em <code>http://localhost:3333</code>. Por enquanto, basta responder com <code>Hello World!</code>.</p>
+<div class="key"><p>Você vai montar o servidor que recebe o primeiro pedido da API do curso. Sem a rota da raiz, o Fastify recebe <code>GET /</code> e devolve <code>404</code>. A rota liga o método e o caminho ao handler. Nos passos abaixo, você registra esse handler e confere a resposta <code>200</code> pelo terminal.</p></div>
+
 </section>
-<section class="step" aria-labelledby="section-2">
-  <h2 id="section-2" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3 2 20h20L12 3zM12 9v4m0 3v.5"/></svg>
-    2. O servidor subiu, mas devolveu 404
-  </h2>
-  <p>Inicie o Fastify só com <code>server.listen({ port: 3333 })</code>. Em outro terminal, rode:</p>
-<pre><code class="language-bash">curl -i http://localhost:3333/
+<section class="step"><h2 class="section-title">1. Criar a pasta do projeto</h2><pre><code class="language-bash"># cria a pasta do projeto
+mkdir todo
+
+# entra na pasta
+cd todo
+
+# abre a pasta no editor de código (escolha o que você usa)
+zed .   # Zed
+code .  # VS Code
+nvim .  # Neovim
+</code></pre></section>
+<section class="step"><h2 class="section-title">2. Instalar ferramentas globais</h2><pre><code class="language-bash"># instala o pnpm (gerenciador de pacotes)
+npm install --global pnpm
+
+# instala o compilador TypeScript globalmente
+npm install --global typescript
+
+# instala o tsx para executar arquivos .ts pelo terminal
+npm install --global tsx
+</code></pre></section>
+<section class="step"><h2 class="section-title">3. Iniciar o projeto</h2><pre><code class="language-bash"># cria o package.json do projeto
+pnpm init --init-type module
+</code></pre></section>
+<section class="step"><h2 class="section-title">4. Instalar dependências de desenvolvimento</h2><pre><code class="language-bash"># instala o TypeScript como dependência de desenvolvimento
+# (garante que todos usem a mesma versão do projeto, não a global)
+pnpm install -D typescript
+
+# instala o tsx como dependência de desenvolvimento
+pnpm install -D tsx
+
+# instala as tipagens do Node.js
+# sem ele o TypeScript não reconhece process, Buffer, módulos nativos (fs, path...) etc.
+pnpm install -D @types/node
+
+# inicializa o TypeScript com a versão instalada no projeto
+pnpm exec tsc --init
+</code></pre></section>
+<section class="step"><h2 class="section-title">5. Aprovar scripts de build</h2><pre><code class="language-bash"># o pnpm bloqueia por padrão scripts de pós-instalação dos pacotes
+# esse comando lista os pacotes que precisam rodar build (ex: esbuild, usado pelo tsx)
+# e deixa você aprovar quais podem executar
+pnpm approve-builds
+</code></pre></section>
+<section class="step"><h2 class="section-title">6. Instalar o Fastify</h2><pre><code class="language-bash"># instala o Fastify, framework web para criar o servidor HTTP
+# (rápido, leve e com suporte nativo a TypeScript)
+# sem o -D porque o servidor precisa dele rodando em produção
+pnpm install fastify
+</code></pre></section>
+<section class="step"><h2 class="section-title">7. Instalar o tsup</h2><pre><code class="language-bash"># instala o tsup como dependência de desenvolvimento
+# empacota o código TypeScript em JavaScript para produção (gera a pasta dist)
+# usa o esbuild por baixo, então é bem mais rápido que o tsc para build
+pnpm install -D tsup
+</code></pre></section>
+<section class="step"><h2 class="section-title">8. Criar o arquivo do servidor</h2><pre><code class="language-bash"># cria o arquivo server.ts, ponto de entrada da aplicação
+# é aqui que o Fastify vai ser configurado e o servidor iniciado
+touch server.ts
+</code></pre></section>
+<section class="step"><h2 class="section-title">9. Escrever o servidor</h2><p>Conteúdo do <code>server.ts</code>:</p>
+<pre><code class="language-ts">// importa a função que cria a instância do Fastify
+import fastify from &quot;fastify&quot;;
+
+// cria o servidor
+const server = fastify();
+
+// configurações de onde o servidor vai escutar
+const options = {
+  host: &quot;0.0.0.0&quot;, // aceita conexões de qualquer IP (não só localhost)
+  port: 3333, // porta do servidor
+};
+
+// função chamada quando o servidor termina de subir (ou falha)
+function handler(error: Error | null, address: string): void {
+  // se deu erro ao subir, encerra o processo com código de falha
+  if (error) return process.exit(1);
+
+  // se subiu certo, mostra o endereço no terminal
+  console.log(&quot;Server listen on &quot; + address);
+}
+
+// inicia o servidor com as opções e a função de retorno
+server.listen(options, handler);
+</code></pre></section>
+<section class="step"><h2 class="section-title">10. Rodar o servidor</h2><pre><code class="language-bash"># executa o server.ts direto, sem precisar compilar
+tsx server.ts
 </code></pre>
-<p>O código <code>404</code> mostra que o programa recebeu o pedido, mas ainda não sabe o que fazer com <code>GET /</code>. Se o processo estiver parado, o <code>curl</code> falha na conexão antes de receber qualquer código HTTP.</p>
-</section>
-<section class="step" aria-labelledby="section-3">
-  <h2 id="section-3" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="5"/><path d="m14 14 6 6"/></svg>
-    3. O que falta entre a URL e a resposta
-  </h2>
-  <p>O navegador envia o método <code>GET</code> e o caminho <code>/</code>. O Fastify combina os dois para escolher o código que deve executar. Uma rota que atende <code>GET /</code> também é diferente de uma rota que atende <code>GET /users</code> ou <code>POST /</code>.</p>
-</section>
-<section class="step" aria-labelledby="section-4">
-  <h2 id="section-4" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 5h7l4 4v10H3zM10 5v4h4M7 13h3m-3 3h4m6-7h4m-4 4h4m-4 4h4"/></svg>
-    4. A combinação se chama rota
-  </h2>
-  <p>A <strong>rota HTTP</strong> associa um método e um caminho a um <strong>handler</strong>, a função que recebe a requisição e prepara a resposta. Em <code>server.get("/", ...)</code>, o método está em <code>get</code>, o caminho é <code>"/"</code> e a função recebe <code>request</code> e <code>response</code>.</p>
-</section>
-<section class="step" aria-labelledby="section-5">
-  <h2 id="section-5" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
-    5. Registre a rota e repita a chamada
-  </h2>
-  <p>Adicione o trecho a <code>server.ts</code> antes de <code>server.listen(...)</code>:</p>
-<pre><code class="language-ts">server.get(&quot;/&quot;, function (request, response) {
-  console.log(&quot;Request ID:&quot;, request.id);
+<p>Saída no terminal:</p>
+<pre><code>Server listen on http://127.0.0.1:3333
+</code></pre>
+<p>O servidor está no ar, mas ainda não tem nenhuma rota. Se você acessar <code>http://localhost:3333</code> agora, o Fastify responde com erro 404 (rota não encontrada).</p>
+<p>Para parar o servidor, use <code>Ctrl + C</code> no terminal.</p></section>
+<section class="step"><h2 class="section-title">11. Criar a primeira rota</h2><p>Adicione no <code>server.ts</code>, <strong>antes</strong> do <code>server.listen(...)</code>:</p>
+<pre><code class="language-ts">// primeira rota: responde requisições GET na raiz &quot;/&quot;
+server.get(&quot;/&quot;, function (request, response) {
+  // mostra no terminal algumas informações da requisição
+  console.log(&quot;Request ID: &quot;, request.id); // identificador único da requisição
+  console.log(&quot;Request IP: &quot;, request.ip); // IP de quem fez a requisição
+  console.log(&quot;Request Method: &quot;, request.method); // método HTTP (GET, POST...)
+
+  // envia a resposta para o cliente
   return response.send(&quot;Hello World!&quot;);
 });
 </code></pre>
-<p>Reinicie o servidor e rode o mesmo <code>curl</code>. Confira <code>200 OK</code> e <code>Hello World!</code>. Faça a chamada duas vezes e observe um <code>request.id</code> para cada requisição. Use <code>GET /users</code> para repetir o cenário de <code>404</code> com o servidor ativo.</p><p class="key">O Fastify escolhe o handler pela combinação do método e do caminho.</p>
-</section>
-<section class="terms" aria-labelledby="section-6">
-  <h2 id="section-6" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8m-8 4h8m-8 4h4"/></svg>
-    Termos
-  </h2>
-  <table>
+<p>As rotas precisam ser registradas antes do <code>listen</code>, porque depois que o servidor sobe o Fastify não aceita mais rotas novas.</p></section>
+<section class="step"><h2 class="section-title">12. Testar a rota</h2><pre><code class="language-bash"># para o servidor anterior (Ctrl + C) e roda de novo para carregar a rota
+tsx server.ts
+
+# com o servidor rodando, acesse no navegador: http://localhost:3333
+# ou teste pelo terminal:
+curl http://localhost:3333
+</code></pre></section>
+<section class="step"><h2 class="section-title">13. Entendendo o resultado</h2><p>No navegador, ao acessar <code>http://localhost:3333</code>, aparece:</p>
+<pre><code>Hello World!
+</code></pre>
+<p>É o texto enviado pelo <code>response.send("Hello World!")</code> da rota <code>/</code>.</p>
+<p>No terminal, a saída fica assim:</p>
+<pre><code>Server listen on http://127.0.0.1:3333   # servidor subiu, mensagem da função handler
+Request ID:  req-1                       # o navegador fez a requisição
+Request IP:  127.0.0.1
+Request Method:  GET
+</code></pre>
+<p>O que cada linha significa:</p>
+<ul>
+<li><code>Server listen on http://127.0.0.1:3333</code>: aparece uma vez só, quando o servidor sobe. O host é <code>0.0.0.0</code> (escuta em todas as interfaces), mas o Fastify mostra o endereço local <code>127.0.0.1</code>, que é o mesmo que <code>localhost</code>.</li>
+<li><code>Request ID: req-1</code>: o Fastify gera um ID para cada requisição. O número sobe a cada acesso (<code>req-2</code>, <code>req-3</code>...). Atualize o navegador para ver isso acontecendo.</li>
+<li><code>Request IP: 127.0.0.1</code>: quem fez a requisição foi a própria máquina. Se outro computador da mesma rede acessar pelo seu IP (ex: <code>http://192.168.0.10:3333</code>), aparece o IP dele aqui. Isso só funciona porque o host é <code>0.0.0.0</code>.</li>
+<li><code>Request Method: GET</code>: o navegador sempre faz GET quando você digita um endereço na barra.</li>
+</ul>
+<p>As linhas de <code>Request</code> aparecem a cada acesso, enquanto o <code>Server listen on</code> aparece só na inicialização.</p>
+<p>Se aparecer um ID pulado (ex: <code>req-1</code> e depois <code>req-3</code>), é porque o navegador também pede o <code>/favicon.ico</code> sozinho. Essa requisição gasta um ID, mas não mostra nada no terminal porque essa rota não existe.</p></section>
+<section class="step"><h2 class="section-title">14. server.ts completo</h2><pre><code class="language-ts">// importa a função que cria a instância do Fastify
+import fastify from &quot;fastify&quot;;
+
+// cria o servidor
+const server = fastify();
+
+// configurações de onde o servidor vai escutar
+const options = {
+  host: &quot;0.0.0.0&quot;, // aceita conexões de qualquer IP (não só localhost)
+  port: 3333, // porta do servidor
+};
+
+// função chamada quando o servidor termina de subir (ou falha)
+function handler(error: Error | null, address: string): void {
+  // se deu erro ao subir, encerra o processo com código de falha
+  if (error) return process.exit(1);
+
+  // se subiu certo, mostra o endereço no terminal
+  console.log(&quot;Server listen on &quot; + address);
+}
+
+// primeira rota: responde requisições GET na raiz &quot;/&quot;
+server.get(&quot;/&quot;, function (request, response) {
+  // mostra no terminal algumas informações da requisição
+  console.log(&quot;Request ID: &quot;, request.id); // identificador único da requisição
+  console.log(&quot;Request IP: &quot;, request.ip); // IP de quem fez a requisição
+  console.log(&quot;Request Method: &quot;, request.method); // método HTTP (GET, POST...)
+
+  // envia a resposta para o cliente
+  return response.send(&quot;Hello World!&quot;);
+});
+
+// inicia o servidor com as opções e a função de retorno
+// (as rotas precisam ser registradas antes dessa linha)
+server.listen(options, handler);
+</code></pre></section>
+<section class="terms"><h2 class="section-title">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8m-8 4h8m-8 4h4"/></svg>
+Termos
+</h2><table>
 <thead>
 <tr>
 <th>Termo</th>
@@ -217,14 +354,11 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px }
 <td>Cliente de terminal que envia requisições e exibe as respostas.</td>
 </tr>
 </tbody>
-</table>
-</section>
-<section class="quiz" aria-labelledby="section-7">
-  <h2 id="section-7" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
-    Confira se você entendeu
-  </h2>
-
+</table></section>
+<section class="quiz"><h2 class="section-title">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+Confira se você entendeu
+</h2>
 <fieldset>
   <legend><span class="number">1.</span> O curl recebeu 404 para GET /status. O que já dá para concluir?</legend>
   <div class="choices"><button type="button" aria-pressed="false" data-correct="true">O pedido chegou ao servidor.</button>
@@ -250,198 +384,16 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px }
 <button type="button" aria-pressed="false" data-correct="false">Enviar um corpo com curl.</button></div>
   <p class="feedback" role="status" aria-live="polite"></p>
   <p class="print-answer">A nova rota associa GET /status a um handler que pode responder com o texto OK.</p>
-</fieldset>
-</section>
-<section class="sources" aria-labelledby="section-8">
-  <h2 id="section-8" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15"/></svg>
-    Fontes
-  </h2>
-  <ul>
+</fieldset></section>
+<section class="sources"><h2 class="section-title">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15"/></svg>
+Fontes
+</h2><ul>
 <li>Próxima leitura. <a href="https://fastify.dev/docs/latest/Guides/Getting-Started/">Fastify · Getting Started</a></li>
 <li><a href="https://fastify.dev/docs/latest/Reference/Routes/">Fastify · Routes</a></li>
 <li><a href="https://pnpm.io/cli/init">pnpm · init</a></li>
-</ul>
-</section>
-<details class="workshop">
-  <summary>Laboratório da aula 1</summary>
-  <h3>1. Criar a pasta do projeto</h3>
-<pre><code class="language-bash"># cria a pasta do projeto
-mkdir todo
-
-# entra na pasta
-cd todo
-
-# abre a pasta no editor de código (escolha o que você usa)
-zed .   # Zed
-code .  # VS Code
-nvim .  # Neovim
-</code></pre>
-<h3>2. Instalar o gerenciador de pacotes</h3>
-<pre><code class="language-bash"># instala o pnpm (gerenciador de pacotes)
-npm install --global pnpm
-</code></pre>
-<h3>3. Iniciar o projeto</h3>
-<pre><code class="language-bash"># cria o package.json do projeto
-pnpm init --init-type module
-</code></pre>
-<h3>4. Instalar dependências de desenvolvimento</h3>
-<pre><code class="language-bash"># instala o TypeScript como dependência de desenvolvimento
-# (garante que todos usem a mesma versão do projeto, não a global)
-pnpm install -D typescript
-
-# instala o tsx como dependência de desenvolvimento
-pnpm install -D tsx
-
-# instala as tipagens do Node.js
-# sem ele o TypeScript não reconhece process, Buffer, módulos nativos (fs, path...) etc.
-pnpm install -D @types/node
-
-# inicializa o TypeScript com a versão instalada no projeto
-pnpm exec tsc --init
-</code></pre>
-<h3>5. Aprovar scripts de build</h3>
-<pre><code class="language-bash"># o pnpm bloqueia por padrão scripts de pós-instalação dos pacotes
-# esse comando lista os pacotes que precisam rodar build (ex: esbuild, usado pelo tsx)
-# e deixa você aprovar quais podem executar
-pnpm approve-builds
-</code></pre>
-<h3>6. Instalar o Fastify</h3>
-<pre><code class="language-bash"># instala o Fastify, framework web para criar o servidor HTTP
-# (rápido, leve e com suporte nativo a TypeScript)
-# sem o -D porque o servidor precisa dele rodando em produção
-pnpm install fastify
-</code></pre>
-<h3>7. Instalar o tsup</h3>
-<pre><code class="language-bash"># instala o tsup como dependência de desenvolvimento
-# empacota o código TypeScript em JavaScript para produção (gera a pasta dist)
-# usa o esbuild por baixo, então é bem mais rápido que o tsc para build
-pnpm install -D tsup
-</code></pre>
-<h3>8. Criar o arquivo do servidor</h3>
-<pre><code class="language-bash"># cria o arquivo server.ts, ponto de entrada da aplicação
-# é aqui que o Fastify vai ser configurado e o servidor iniciado
-touch server.ts
-</code></pre>
-<h3>9. Escrever o servidor</h3>
-<p>Conteúdo do <code>server.ts</code>:</p>
-<pre><code class="language-ts">// importa a função que cria a instância do Fastify
-import fastify from &quot;fastify&quot;;
-
-// cria o servidor
-const server = fastify();
-
-// configurações de onde o servidor vai escutar
-const options = {
-  host: &quot;0.0.0.0&quot;, // aceita conexões de qualquer IP (não só localhost)
-  port: 3333, // porta do servidor
-};
-
-// função chamada quando o servidor termina de subir (ou falha)
-function handler(error: Error | null, address: string): void {
-  // se deu erro ao subir, encerra o processo com código de falha
-  if (error) return process.exit(1);
-
-  // se subiu certo, mostra o endereço no terminal
-  console.log(&quot;Server listen on &quot; + address);
-}
-
-// inicia o servidor com as opções e a função de retorno
-server.listen(options, handler);
-</code></pre>
-<h3>10. Rodar o servidor</h3>
-<pre><code class="language-bash"># executa o server.ts direto, sem precisar compilar
-pnpm exec tsx server.ts
-</code></pre>
-<p>Saída no terminal:</p>
-<pre><code>Server listen on http://127.0.0.1:3333
-</code></pre>
-<p>O servidor está no ar, mas ainda não tem nenhuma rota. Se você acessar <code>http://localhost:3333</code> agora, o Fastify responde com erro 404 (rota não encontrada).</p>
-<p>Para parar o servidor, use <code>Ctrl + C</code> no terminal.</p>
-<h3>11. Criar a primeira rota</h3>
-<p>Adicione no <code>server.ts</code>, <strong>antes</strong> do <code>server.listen(...)</code>:</p>
-<pre><code class="language-ts">// primeira rota: responde requisições GET na raiz &quot;/&quot;
-server.get(&quot;/&quot;, function (request, response) {
-  // mostra no terminal algumas informações da requisição
-  console.log(&quot;Request ID: &quot;, request.id); // identificador único da requisição
-  console.log(&quot;Request IP: &quot;, request.ip); // IP de quem fez a requisição
-  console.log(&quot;Request Method: &quot;, request.method); // método HTTP (GET, POST...)
-
-  // envia a resposta para o cliente
-  return response.send(&quot;Hello World!&quot;);
-});
-</code></pre>
-<p>As rotas precisam ser registradas antes do <code>listen</code>, porque depois que o servidor sobe o Fastify não aceita mais rotas novas.</p>
-<h3>12. Testar a rota</h3>
-<pre><code class="language-bash"># para o servidor anterior (Ctrl + C) e roda de novo para carregar a rota
-pnpm exec tsx server.ts
-
-# com o servidor rodando, acesse no navegador: http://localhost:3333
-# ou teste pelo terminal:
-curl http://localhost:3333
-</code></pre>
-<h3>13. Entendendo o resultado</h3>
-<p>No navegador, ao acessar <code>http://localhost:3333</code>, aparece:</p>
-<pre><code>Hello World!
-</code></pre>
-<p>É o texto enviado pelo <code>response.send("Hello World!")</code> da rota <code>/</code>.</p>
-<p>No terminal, a saída fica assim:</p>
-<pre><code>Server listen on http://127.0.0.1:3333   # servidor subiu, mensagem da função handler
-Request ID:  req-1                       # o navegador fez a requisição
-Request IP:  127.0.0.1
-Request Method:  GET
-</code></pre>
-<p>O que cada linha significa:</p>
-<ul>
-<li><code>Server listen on http://127.0.0.1:3333</code>: aparece uma vez só, quando o servidor sobe. O host é <code>0.0.0.0</code> (escuta em todas as interfaces), mas o Fastify mostra o endereço local <code>127.0.0.1</code>, que é o mesmo que <code>localhost</code>.</li>
-<li><code>Request ID: req-1</code>: o Fastify gera um ID para cada requisição. O número sobe a cada acesso (<code>req-2</code>, <code>req-3</code>...). Atualize o navegador para ver isso acontecendo.</li>
-<li><code>Request IP: 127.0.0.1</code>: quem fez a requisição foi a própria máquina. Se outro computador da mesma rede acessar pelo seu IP (ex: <code>http://192.168.0.10:3333</code>), aparece o IP dele aqui. Isso só funciona porque o host é <code>0.0.0.0</code>.</li>
-<li><code>Request Method: GET</code>: o navegador sempre faz GET quando você digita um endereço na barra.</li>
-</ul>
-<p>As linhas de <code>Request</code> aparecem a cada acesso, enquanto o <code>Server listen on</code> aparece só na inicialização.</p>
-<p>Se aparecer um ID pulado (ex: <code>req-1</code> e depois <code>req-3</code>), é porque o navegador também pede o <code>/favicon.ico</code> sozinho. Essa requisição gasta um ID, mas não mostra nada no terminal porque essa rota não existe.</p>
-<h3>14. server.ts completo</h3>
-<pre><code class="language-ts">// importa a função que cria a instância do Fastify
-import fastify from &quot;fastify&quot;;
-
-// cria o servidor
-const server = fastify();
-
-// configurações de onde o servidor vai escutar
-const options = {
-  host: &quot;0.0.0.0&quot;, // aceita conexões de qualquer IP (não só localhost)
-  port: 3333, // porta do servidor
-};
-
-// função chamada quando o servidor termina de subir (ou falha)
-function handler(error: Error | null, address: string): void {
-  // se deu erro ao subir, encerra o processo com código de falha
-  if (error) return process.exit(1);
-
-  // se subiu certo, mostra o endereço no terminal
-  console.log(&quot;Server listen on &quot; + address);
-}
-
-// primeira rota: responde requisições GET na raiz &quot;/&quot;
-server.get(&quot;/&quot;, function (request, response) {
-  // mostra no terminal algumas informações da requisição
-  console.log(&quot;Request ID: &quot;, request.id); // identificador único da requisição
-  console.log(&quot;Request IP: &quot;, request.ip); // IP de quem fez a requisição
-  console.log(&quot;Request Method: &quot;, request.method); // método HTTP (GET, POST...)
-
-  // envia a resposta para o cliente
-  return response.send(&quot;Hello World!&quot;);
-});
-
-// inicia o servidor com as opções e a função de retorno
-// (as rotas precisam ser registradas antes dessa linha)
-server.listen(options, handler);
-</code></pre>
-</details>
-<footer><nav aria-label="Aulas e formatos">
-  <a href="../002-criando-primeiras-rotas/lesson.html">Aula 2</a> <a href="../003-contrato-http-da-crud-api/lesson.html">Aula 3</a>
-  <a href="../../aulas/001-configurando-primeiro-servidor.md">Versão Markdown</a>
-</nav></footer>
+</ul></section>
+<footer><nav aria-label="Aulas e formatos"><a href="../../index.html">Índice das aulas</a> <a href="https://github.com/jhollyfer/cts/blob/completo/aulas/001-configurando-primeiro-servidor.md">Versão Markdown</a> <a href="../002-criando-primeiras-rotas/lesson.html">Aula 2</a> <a href="../003-contrato-http-da-crud-api/lesson.html">Aula 3</a></nav></footer>
 </main>
 <script>
 document.querySelectorAll(".choices button").forEach((button) => {

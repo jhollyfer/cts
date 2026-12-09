@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Aula 3 · O contrato HTTP da CRUD API</title>
+<title>Aula 3 · Validando e documentando as rotas com Zod</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=Oxanium:wght@600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
 <style>
 :root {
@@ -71,9 +71,6 @@ legend { padding: 0 5px; font-weight: 600 }
 .feedback { font-size: .92rem; margin: 8px 0 0 }
 .feedback:empty { margin: 0 }
 .print-answer { display: none }
-.workshop { margin-top: 24px; border: 1px solid var(--border); border-radius: 4px; padding: 12px 16px }
-.workshop > summary { font-weight: 600; cursor: pointer }
-.workshop[open] > summary { margin-bottom: 16px }
 footer { margin-top: 22px }
 footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px }
 @media (max-width: 620px) {
@@ -89,14 +86,33 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px }
   pre { white-space: pre-wrap; break-inside: avoid }
   figure, fieldset { break-inside: avoid }
 }
+main > .header { margin-bottom: 24px }
+main > .map-section { border: 0; padding-top: 0; margin-top: 0 }
+.map-section .section-title { margin-bottom: 10px }
+.map-section p { margin-top: 14px }
+.step .section-title { font: 600 clamp(18px, 3vw, 21px)/1.35 Onest, system-ui, sans-serif; letter-spacing: -.025em; text-transform: none }
+.step { --accent: var(--ink) }
+pre:focus-visible { outline-offset: 2px }
+.site-link { display: inline-block; margin: 0 0 14px }
+.index-lesson { display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: center }
+.index-lesson h2 { margin: 0; font-size: 19px }
+.index-lesson p { margin: 4px 0 0; color: var(--muted) }
+.index-lesson nav { display: flex; gap: 10px; flex-wrap: wrap }
+.index-lesson nav a { padding: 5px 10px; border: 1px solid var(--border); border-radius: 4px; text-decoration: none }
+.index-lesson nav a:hover { background: var(--subtle); border-color: var(--blue) }
+@media (max-width: 540px) {
+  .index-lesson { grid-template-columns: 1fr }
+}
 </style>
 </head>
 <body>
 <main>
 <header class="header">
-  <h1>Aula 3 · O contrato HTTP da CRUD API</h1>
-  <p>Use os schemas Zod do cadastro de usuários para validar requisições, conferir respostas e gerar a documentação interativa.</p>
+  <h1>Aula 3 · Validando e documentando as rotas com Zod</h1>
+  <p>Continue o CRUD de usuários da aula 2. Os schemas de <code>routes.ts</code> vão validar as requisições, conferir as respostas e gerar o OpenAPI que o Scalar exibe.</p>
 </header>
+<section class="map-section">
+<h2 class="section-title">Mapa da requisição</h2>
 <figure class="map">
 
 <svg class="desktop" viewBox="0 0 728 132" role="img" aria-labelledby="map-desktop">
@@ -127,97 +143,489 @@ footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px }
   <rect x="6" y="5" width="176" height="44" rx="4"/> <text x="94.0" y="27.0">Cliente</text> <rect x="6" y="63" width="176" height="44" rx="4"/> <text x="94.0" y="85.0">Rota Fastify</text> <rect class="focus" x="6" y="121" width="176" height="44" rx="4"/> <text x="94.0" y="143.0">Schema Zod</text> <rect x="6" y="179" width="176" height="44" rx="4"/> <text x="94.0" y="201.0">Handler</text> <rect x="6" y="237" width="176" height="44" rx="4"/> <text x="94.0" y="259.0">Resposta HTTP</text> <rect x="206" y="121" width="108" height="44" rx="4"/> <text x="260.0" y="143.0">OpenAPI</text> <rect x="206" y="179" width="108" height="44" rx="4"/> <text x="260.0" y="201.0">Scalar</text>
 </svg>
 </figure>
-<section class="step" aria-labelledby="section-1">
-  <h2 id="section-1" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18v12H3zM3 9h18M6 7.5h1"/></svg>
-    1. Marcos quer testar o cadastro
-  </h2>
-  <p>Marcos abre a documentação da CRUD API, escolhe <code>POST /users</code> e envia nome, e-mail e perfil. A tela precisa mostrar os campos aceitos e os resultados possíveis. O servidor precisa aplicar essas mesmas regras quando o pedido chega.</p>
+<div class="key"><p>Na aula 2, o handler chama <code>safeParse</code> para recusar um e-mail inválido. Se a regra do código mudar e o exemplo da documentação ficar para trás, a pessoa que copiar o exemplo recebe <code>400</code> sem entender o motivo. O <strong>contrato HTTP</strong> reúne o que a rota aceita e o que devolve. Nesta aula, a própria rota usa os schemas Zod para aplicar e publicar esse contrato.</p></div>
+
 </section>
-<section class="step" aria-labelledby="section-2">
-  <h2 id="section-2" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3 2 20h20L12 3zM12 9v4m0 3v.5"/></svg>
-    2. Validação e documentação podem divergir
-  </h2>
-  <p>Na aula 2, cada handler chama <code>safeParse</code>. Imagine que o servidor passe a exigir um e-mail válido enquanto o exemplo da documentação ainda mostra <code>"email": "marcos"</code>. Marcos copia o exemplo, recebe <code>400</code> e precisa conferir no código qual regra vale.</p>
-<p>O mesmo problema aparece na saída. Se o documento promete um <code>id</code> em <code>201</code> e o handler esquece de enviá-lo, o cliente recebe uma resposta fora do formato combinado.</p>
-</section>
-<section class="step" aria-labelledby="section-3">
-  <h2 id="section-3" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="5"/><path d="m14 14 6 6"/></svg>
-    3. A rota precisa conhecer a entrada e a saída
-  </h2>
-  <p>A regra para o nome e o e-mail só precisa estar escrita no schema. Ao associar o schema à rota, você diz ao Fastify quais dados conferir e em que situações usá-lo. O TypeScript também consegue derivar os tipos, e o gerador de documentação consegue ler as mesmas definições.</p>
-</section>
-<section class="step" aria-labelledby="section-4">
-  <h2 id="section-4" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 5h7l4 4v10H3zM10 5v4h4M7 13h3m-3 3h4m6-7h4m-4 4h4m-4 4h4"/></svg>
-    4. Esse acordo é o contrato HTTP
-  </h2>
-  <p>O <strong>contrato HTTP</strong> descreve a operação, o que entra nela e o que pode sair, por código de resposta. Nesta aula, os schemas Zod dão forma aos dados. O provedor conecta esses schemas ao Fastify. O Swagger publica o contrato em OpenAPI, e o Scalar exibe esse documento e permite enviar requisições.</p>
+<section class="step"><h2 class="section-title">1. Instalar as dependências</h2><p>No projeto da aula 2, instale o provedor Zod, o gerador OpenAPI e a interface do Scalar.</p>
+<pre><code class="language-bash">pnpm add zod@4 @fastify/type-provider-zod @fastify/swagger @scalar/fastify-api-reference
+pnpm add -D openapi-types
+</code></pre>
+<p>Para rodar a versão já montada, use a <a href="https://github.com/jhollyfer/cts/tree/aula-3">branch <code>aula-3</code></a>. Se ela estiver selecionada, basta instalar pelo lockfile.</p>
+<pre><code class="language-bash">pnpm install --frozen-lockfile
+</code></pre></section>
+<section class="step"><h2 class="section-title">2. Configurar os compiladores em server.ts</h2><p>Depois de criar o servidor, passe os dois compiladores do provedor ao Fastify.</p>
+<pre><code class="language-ts">import fastify from &quot;fastify&quot;;
+import { serializerCompiler, validatorCompiler } from &quot;@fastify/type-provider-zod&quot;;
+
+const server = fastify();
+
+server.setValidatorCompiler(validatorCompiler);
+server.setSerializerCompiler(serializerCompiler);
+</code></pre>
+<ul>
+<li><code>validatorCompiler</code> executa a validação de entradas como <code>body</code> e <code>params</code> antes do handler.</li>
+<li><code>serializerCompiler</code> confere e serializa o valor de saída conforme o schema do status HTTP.</li>
+<li><code>withTypeProvider&lt;ZodTypeProvider&gt;()</code> habilita a inferência do TypeScript no escopo em que foi aplicado. Em <code>UserRoutes</code>, o tipo <code>FastifyPluginAsyncZod</code> já aplica o provedor ao plugin.</li>
+</ul>
+<p>A documentação do Fastify mostra <code>withTypeProvider</code> com o handler escrito na própria rota. Nesse caso, <code>request.query.search</code> é inferido a partir de <code>z.string()</code>. Este é um exemplo isolado do recurso.</p>
+<pre><code class="language-ts">import type { ZodTypeProvider } from &quot;@fastify/type-provider-zod&quot;;
+import { z } from &quot;zod/v4&quot;;
+
+server.withTypeProvider&lt;ZodTypeProvider&gt;().get(&quot;/exemplo&quot;, {
+  schema: { querystring: z.object({ search: z.string() }) },
+}, function (request, reply) {
+  return reply.send({ search: request.query.search });
+});
+</code></pre></section>
+<section class="step"><h2 class="section-title">3. Configurar o OpenAPI</h2><p>Registre <code>@fastify/swagger</code> antes das rotas que devem aparecer no documento.</p>
+<pre><code class="language-ts">import swagger from &quot;@fastify/swagger&quot;;
+import { jsonSchemaTransform, jsonSchemaTransformObject } from &quot;@fastify/type-provider-zod&quot;;
+
+const apiTitle = &quot;CRUD API&quot;;
+
+await server.register(swagger, {
+  openapi: {
+    openapi: &quot;3.1.0&quot;,
+    info: {
+      title: apiTitle,
+      description: &quot;API do curso para operações de cadastro. O recurso desta aula é usuários.&quot;,
+      version: &quot;1.0.0&quot;,
+    },
+    servers: [{ url: &quot;/&quot; }],
+    tags: [{ name: &quot;Users&quot;, description: &quot;Gerenciamento de usuários&quot; }],
+  },
+  transform: jsonSchemaTransform,
+  transformObject: jsonSchemaTransformObject,
+});
+</code></pre>
+<p><code>jsonSchemaTransform</code> converte os schemas Zod das rotas. <code>jsonSchemaTransformObject</code> inclui os schemas registrados por ID no documento final. Quando um schema vira componente, as operações podem apontar para ele com <code>$ref</code>.</p></section>
+<section class="step"><h2 class="section-title">4. Registrar o Scalar</h2><p>Use o <code>import</code> no topo de <code>server.ts</code>, pois o projeto usa módulos ESM. Registre o Scalar depois do Swagger para que ele encontre a especificação gerada.</p>
+<pre><code class="language-ts">import scalar from &quot;@scalar/fastify-api-reference&quot;;
+
+await server.register(scalar, {
+  routePrefix: &quot;/docs&quot;,
+  configuration: {
+    title: apiTitle,
+    theme: &quot;purple&quot;,
+    layout: &quot;modern&quot;,
+  },
+});
+</code></pre>
+<p>Com a API rodando, abra a <a href="http://localhost:3333/docs">interface Scalar</a>, o <a href="http://localhost:3333/docs/openapi.json">OpenAPI em JSON</a> ou o <a href="http://localhost:3333/docs/openapi.yaml">OpenAPI em YAML</a>.</p></section>
+<section class="step"><h2 class="section-title">5. Criar o schema de usuário em routes.ts</h2><p>Defina o usuário completo primeiro. Os schemas de entrada reutilizam os campos desse objeto.</p>
+<pre><code class="language-ts">import { z } from &quot;zod/v4&quot;;
+
+const UserSchema = z.object({
+  id: z.uuid().meta({ description: &quot;Identificador do usuário&quot; }),
+  name: z.string({ error: &quot;O campo nome é obrigatório.&quot; }).trim()
+    .min(1, { error: &quot;O nome não pode estar vazio.&quot; })
+    .meta({ description: &quot;Nome do usuário&quot;, examples: [&quot;Marcos Rodrigues&quot;] }),
+  email: z.email({ error: &quot;Informe um e-mail válido.&quot; })
+    .meta({ description: &quot;E-mail do usuário&quot;, examples: [&quot;marcos@example.com&quot;] }),
+  role: z.enum([&quot;CLIENT&quot;, &quot;OWNER&quot;, &quot;MANAGER&quot;])
+    .meta({ description: &quot;Perfil do usuário&quot;, examples: [&quot;CLIENT&quot;] }),
+}).meta({ id: &quot;User&quot;, description: &quot;Dados do usuário&quot; });
+
+const CreateUserPayloadSchema = UserSchema.omit({ id: true });
+const UpdateUserPayloadSchema = CreateUserPayloadSchema.partial();
+const FindUserParamSchema = UserSchema.pick({ id: true });
+const FindManyUserResponseSchema = z.array(UserSchema).describe(&quot;Lista de usuários&quot;);
+</code></pre>
+<ul>
+<li><code>omit</code> deixa o ID fora do cadastro, pois o servidor o gera.</li>
+<li><code>partial</code> torna os campos opcionais no <code>PATCH</code>. Assim é possível alterar só o perfil.</li>
+<li><code>pick</code> reaproveita a regra de UUID em <code>params.id</code>.</li>
+<li><code>meta</code> guarda a descrição, os exemplos e o ID <code>User</code> que o OpenAPI usa no componente reutilizável.</li>
+</ul></section>
+<section class="step"><h2 class="section-title">6. Tipar os handlers separados</h2><p>Na aula 2, <code>FastifyRequest</code> sem o tipo do corpo deixava <code>request.body</code> como <code>unknown</code>. Para manter os handlers separados das rotas, derive o tipo com <code>z.infer</code> e passe-o ao request.</p>
+<pre><code class="language-ts">type User = z.infer&lt;typeof UserSchema&gt;;
+type CreateUserPayload = z.infer&lt;typeof CreateUserPayloadSchema&gt;;
+type UpdateUserPayload = z.infer&lt;typeof UpdateUserPayloadSchema&gt;;
+type FindUserParam = z.infer&lt;typeof FindUserParamSchema&gt;;
+
+type Request&lt;T extends RouteGenericInterface = RouteGenericInterface&gt; = FastifyRequest&lt;T&gt;;
+type Response = FastifyReply;
+
+let users: User[] = [];
+
+async function CreateUserHandler(request: Request&lt;{ Body: CreateUserPayload }&gt;, response: Response) {
+  const created = { ...request.body, id: randomUUID() };
+  users.push(created);
+
+  return response.status(201).send(created);
+}
+</code></pre>
+<p>Com <code>CreateUserPayloadSchema</code> ligado à rota, o Fastify já validou o corpo quando chama <code>CreateUserHandler</code>. A busca e a remoção recebem <code>Params: FindUserParam</code>. A atualização recebe <code>Params: FindUserParam</code> e <code>Body: UpdateUserPayload</code>.</p></section>
+<section class="step"><h2 class="section-title">7. Registrar as cinco rotas com seus schemas</h2><p>No plugin <code>UserRoutes</code>, declare o contrato HTTP junto do método e do caminho. No cadastro, <code>body</code> descreve a entrada, <code>201</code> descreve o usuário criado e <code>400</code> descreve o erro de validação.</p>
+<pre><code class="language-ts">import type { FastifyPluginAsyncZod } from &quot;@fastify/type-provider-zod&quot;;
+
+export const UserRoutes: FastifyPluginAsyncZod = async function (route) {
+  route.post(&quot;/users&quot;, {
+    schema: {
+      tags: [&quot;Users&quot;],
+      summary: &quot;Criar usuário&quot;,
+      description: &quot;Cadastra um usuário e gera seu ID.&quot;,
+      operationId: &quot;createUser&quot;,
+      body: CreateUserPayloadSchema,
+      response: { 201: UserSchema, 400: ValidationErrorSchema },
+    },
+  }, CreateUserHandler);
+
+  // Registre as outras quatro rotas conforme o routes.ts completo.
+};
+</code></pre>
 <table>
 <thead>
 <tr>
-<th>Peça</th>
-<th>Onde atua</th>
+<th>Rota</th>
+<th>Entrada no schema</th>
+<th>Respostas</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>validatorCompiler</code></td>
-<td>Valida o corpo e os parâmetros antes de rodar o handler.</td>
+<td><code>POST /users</code></td>
+<td><code>body</code></td>
+<td><code>201</code>, <code>400</code></td>
 </tr>
 <tr>
-<td><code>FastifyPluginAsyncZod</code></td>
-<td>Aplica o provedor de tipos ao plugin das rotas.</td>
+<td><code>GET /users</code></td>
+<td>Nenhum campo obrigatório</td>
+<td><code>200</code></td>
 </tr>
 <tr>
-<td><code>serializerCompiler</code></td>
-<td>Confere e converte a resposta de acordo com o schema do status.</td>
+<td><code>GET /users/:id</code></td>
+<td><code>params</code></td>
+<td><code>200</code>, <code>400</code>, <code>404</code></td>
 </tr>
 <tr>
-<td><code>@fastify/swagger</code></td>
-<td>Gera o documento OpenAPI 3.1 a partir das rotas e dos schemas convertidos.</td>
+<td><code>PATCH /users/:id</code></td>
+<td><code>params</code> e <code>body</code></td>
+<td><code>200</code>, <code>400</code>, <code>404</code></td>
 </tr>
 <tr>
-<td><code>@scalar/fastify-api-reference</code></td>
-<td>Exibe o documento e permite interagir com a API pelo navegador.</td>
+<td><code>DELETE /users/:id</code></td>
+<td><code>params</code></td>
+<td><code>204</code> sem corpo, <code>400</code>, <code>404</code></td>
 </tr>
 </tbody>
 </table>
-</section>
-<section class="step" aria-labelledby="section-5">
-  <h2 id="section-5" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
-    5. Conecte o schema à rota e teste o contrato
-  </h2>
-  <p>Em <code>routes.ts</code>, <code>UserSchema</code> declara o usuário completo. Use <code>omit</code> para tirar o ID do cadastro, <code>partial</code> para deixar opcionais os campos do <code>PATCH</code> e <code>pick</code> para reutilizar a regra do ID no parâmetro de caminho:</p>
-<pre><code class="language-ts">const CreateUserPayloadSchema = UserSchema.omit({ id: true });
+<p><code>tags</code> agrupa as rotas no Scalar. <code>summary</code> e <code>description</code> descrevem a operação e <code>operationId</code> dá a ela um identificador único. Se uma rota precisar de parâmetros de consulta ou cabeçalhos, use <code>querystring</code> ou <code>headers</code>. <code>security</code> descreve requisitos de autenticação no documento, <code>deprecated</code> sinaliza descontinuação e <code>hide</code> tira a rota da documentação. Na CRUD API, a rota <code>GET /</code> está oculta para o Scalar exibir apenas as operações de usuários.</p></section>
+<section class="step"><h2 class="section-title">8. Centralizar os erros de validação</h2><p>Adicione <code>setErrorHandler</code> em <code>server.ts</code> antes de registrar <code>UserRoutes</code>. O provedor identifica separadamente falhas de entrada e de serialização.</p>
+<ul>
+<li><code>hasZodFastifySchemaValidationErrors(error)</code> identifica uma requisição fora do schema. A API usa <code>validationContext</code> para escolher o código, como <code>INVALID_PAYLOAD</code> para o corpo ou <code>INVALID_PARAMETER</code> para a URL. <code>issue.instancePath</code> mostra o campo que falhou.</li>
+<li><code>isResponseSerializationError(error)</code> indica que o valor devolvido pelo handler não bate com o schema de resposta. A API registra os detalhes no terminal e devolve <code>500</code>.</li>
+<li>Um UUID bem formado que não existe na lista passa pela validação. O handler devolve <code>404 NOT_FOUND</code> ao fazer a busca.</li>
+</ul></section>
+<section class="step"><h2 class="section-title">9. Rodar a API e testar o cadastro</h2><p>Com a implementação da aula 3, rode o servidor no terminal.</p>
+<pre><code class="language-bash">tsx server.ts
+</code></pre>
+<p>Envie um cadastro válido.</p>
+<pre><code class="language-bash">curl -i -X POST http://localhost:3333/users \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;name&quot;:&quot;Marcos Rodrigues&quot;,&quot;email&quot;:&quot;marcos@example.com&quot;,&quot;role&quot;:&quot;CLIENT&quot;}'
+</code></pre>
+<p>A API responde <code>201 Created</code> com o UUID gerado. Guarde o ID recebido para testar a busca, o <code>PATCH</code> e a remoção.</p>
+<p>Envie o mesmo cadastro com um e-mail inválido.</p>
+<pre><code class="language-bash">curl -i -X POST http://localhost:3333/users \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;name&quot;:&quot;Marcos Rodrigues&quot;,&quot;email&quot;:&quot;marcos&quot;,&quot;role&quot;:&quot;CLIENT&quot;}'
+</code></pre>
+<p>A API responde <code>400 Bad Request</code> antes de chamar o handler.</p>
+<pre><code class="language-json">{
+  &quot;status&quot;: 400,
+  &quot;code&quot;: &quot;INVALID_PAYLOAD&quot;,
+  &quot;cause&quot;: [
+    { &quot;path&quot;: &quot;/email&quot;, &quot;message&quot;: &quot;Informe um e-mail válido.&quot; }
+  ]
+}
+</code></pre></section>
+<section class="step"><h2 class="section-title">10. Testar as outras rotas e conferir o Scalar</h2><p>Substitua o valor de <code>USER_ID</code> pelo ID que recebeu no <code>POST</code>.</p>
+<pre><code class="language-bash">USER_ID='cole-o-uuid-aqui'
+
+curl -i http://localhost:3333/users
+curl -i &quot;http://localhost:3333/users/$USER_ID&quot;
+curl -i -X PATCH &quot;http://localhost:3333/users/$USER_ID&quot; \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;role&quot;:&quot;MANAGER&quot;}'
+curl -i -X DELETE &quot;http://localhost:3333/users/$USER_ID&quot;
+curl -i &quot;http://localhost:3333/users/$USER_ID&quot;
+curl -i http://localhost:3333/users/id-invalido
+</code></pre>
+<p>A listagem e a busca devolvem <code>200</code>. O <code>PATCH</code> muda o perfil e preserva o nome e o e-mail. O <code>DELETE</code> devolve <code>204</code> com corpo vazio. A tentativa de buscar o usuário removido responde <code>404</code>, e o ID malformado responde <code>400 INVALID_PARAMETER</code>.</p>
+<p>No <a href="http://localhost:3333/docs">Scalar</a>, abra <code>POST /users</code> e compare o exemplo de cadastro com o schema. No <a href="http://localhost:3333/docs/openapi.json">OpenAPI JSON</a>, confira <code>paths["/users"].post</code>, o componente <code>User</code> e a referência usada pela resposta <code>201</code>. Os registros ficam em memória até o servidor reiniciar.</p></section>
+<section class="step"><h2 class="section-title">11. Exercício com querystring</h2><p>Adicione <code>querystring</code> ao <code>GET /users</code> para receber <code>page</code> e <code>perPage</code>. Comece com <code>z.coerce.number().int().positive().default(1)</code> para <code>page</code> e limite <code>perPage</code> a 100. Confira se <code>?page=2</code> chega ao handler como número, se <code>?page=0</code> devolve <code>400</code> e se o Scalar exibe os dois parâmetros. Inclua o schema de erro <code>400</code> na rota ao fazer essa alteração.</p></section>
+<section class="step"><h2 class="section-title">12. routes.ts completo</h2><pre><code class="language-ts">import { randomUUID } from &quot;node:crypto&quot;;
+import type { FastifyPluginAsyncZod } from &quot;@fastify/type-provider-zod&quot;;
+import type { FastifyReply, FastifyRequest, RouteGenericInterface } from &quot;fastify&quot;;
+import { z } from &quot;zod/v4&quot;;
+
+const UserSchema = z.object({
+  id: z.uuid().meta({ description: &quot;Identificador do usuário&quot; }),
+  name: z.string({ error: &quot;O campo nome é obrigatório.&quot; }).trim()
+    .min(1, { error: &quot;O nome não pode estar vazio.&quot; })
+    .meta({ description: &quot;Nome do usuário&quot;, examples: [&quot;Marcos Rodrigues&quot;] }),
+  email: z.email({ error: &quot;Informe um e-mail válido.&quot; })
+    .meta({ description: &quot;E-mail do usuário&quot;, examples: [&quot;marcos@example.com&quot;] }),
+  role: z.enum([&quot;CLIENT&quot;, &quot;OWNER&quot;, &quot;MANAGER&quot;])
+    .meta({ description: &quot;Perfil do usuário&quot;, examples: [&quot;CLIENT&quot;] }),
+}).meta({ id: &quot;User&quot;, description: &quot;Dados do usuário&quot; });
+
+const CreateUserPayloadSchema = UserSchema.omit({ id: true });
 const UpdateUserPayloadSchema = CreateUserPayloadSchema.partial();
 const FindUserParamSchema = UserSchema.pick({ id: true });
+const FindManyUserResponseSchema = z.array(UserSchema).describe(&quot;Lista de usuários&quot;);
 
+const NotFoundErrorSchema = z.object({
+  status: z.literal(404),
+  code: z.literal(&quot;NOT_FOUND&quot;),
+  cause: z.string(),
+}).describe(&quot;Usuário não encontrado&quot;);
+
+const ValidationErrorCodes = {
+  body: &quot;INVALID_PAYLOAD&quot;,
+  params: &quot;INVALID_PARAMETER&quot;,
+  querystring: &quot;INVALID_QUERY&quot;,
+  headers: &quot;INVALID_HEADERS&quot;,
+  fallback: &quot;VALIDATION_ERROR&quot;,
+} as const;
+
+const ValidationErrorSchema = z.object({
+  status: z.literal(400),
+  code: z.enum(ValidationErrorCodes),
+  cause: z.array(z.object({
+    path: z.string(),
+    message: z.string(),
+  })),
+}).describe(&quot;Requisição inválida&quot;);
+
+export { ValidationErrorCodes };
+
+type User = z.infer&lt;typeof UserSchema&gt;;
 type CreateUserPayload = z.infer&lt;typeof CreateUserPayloadSchema&gt;;
-</code></pre>
-<p>Os handlers são declarados separadamente. Por isso <code>CreateUserHandler</code> recebe <code>Request&lt;{ Body: CreateUserPayload }&gt;</code>. O tipo vem do schema, e o compilador de validação garante que o pedido passou pelas regras quando o handler lê <code>request.body</code>.</p>
-<pre><code class="language-ts">route.post(&quot;/users&quot;, {
-  schema: {
-    tags: [&quot;Users&quot;],
-    summary: &quot;Criar usuário&quot;,
-    description: &quot;Cadastra um usuário e gera seu ID.&quot;,
-    operationId: &quot;createUser&quot;,
-    body: CreateUserPayloadSchema,
-    response: { 201: UserSchema, 400: ValidationErrorSchema },
+type UpdateUserPayload = z.infer&lt;typeof UpdateUserPayloadSchema&gt;;
+type FindUserParam = z.infer&lt;typeof FindUserParamSchema&gt;;
+
+type Request&lt;T extends RouteGenericInterface = RouteGenericInterface&gt; = FastifyRequest&lt;T&gt;;
+type Response = FastifyReply;
+
+const userNotFound = {
+  status: 404,
+  code: &quot;NOT_FOUND&quot;,
+  cause: &quot;User not found&quot;,
+} satisfies z.infer&lt;typeof NotFoundErrorSchema&gt;;
+
+let users: User[] = [];
+
+async function CreateUserHandler(request: Request&lt;{ Body: CreateUserPayload }&gt;, response: Response) {
+  const created = { ...request.body, id: randomUUID() };
+  users.push(created);
+
+  return response.status(201).send(created);
+}
+
+async function FindManyUserHandler(_request: Request, response: Response) {
+  return response.status(200).send(users);
+}
+
+async function FindUserByIdHandler(request: Request&lt;{ Params: FindUserParam }&gt;, response: Response) {
+  const user = users.find((user) =&gt; user.id === request.params.id);
+  if (!user) return response.status(404).send(userNotFound);
+
+  return response.status(200).send(user);
+}
+
+async function UpdateUserHandler(
+  request: Request&lt;{ Params: FindUserParam; Body: UpdateUserPayload }&gt;,
+  response: Response,
+) {
+  const user = users.find((user) =&gt; user.id === request.params.id);
+  if (!user) return response.status(404).send(userNotFound);
+
+  const { name, email, role } = request.body;
+  user.name = name ?? user.name;
+  user.email = email ?? user.email;
+  user.role = role ?? user.role;
+
+  return response.status(200).send(user);
+}
+
+async function DeleteUserHandler(request: Request&lt;{ Params: FindUserParam }&gt;, response: Response) {
+  const remainingUsers = users.filter((user) =&gt; user.id !== request.params.id);
+  if (remainingUsers.length === users.length) return response.status(404).send(userNotFound);
+
+  users = remainingUsers;
+
+  return response.status(204).send();
+}
+
+export const UserRoutes: FastifyPluginAsyncZod = async function (route) {
+  route.post(&quot;/users&quot;, {
+    schema: {
+      tags: [&quot;Users&quot;],
+      summary: &quot;Criar usuário&quot;,
+      description: &quot;Cadastra um usuário e gera seu ID.&quot;,
+      operationId: &quot;createUser&quot;,
+      body: CreateUserPayloadSchema,
+      response: { 201: UserSchema, 400: ValidationErrorSchema },
+    },
+  }, CreateUserHandler);
+
+  route.get(&quot;/users&quot;, {
+    schema: {
+      tags: [&quot;Users&quot;],
+      summary: &quot;Listar usuários&quot;,
+      description: &quot;Retorna os usuários cadastrados em memória.&quot;,
+      operationId: &quot;listUsers&quot;,
+      response: { 200: FindManyUserResponseSchema },
+    },
+  }, FindManyUserHandler);
+
+  route.get(&quot;/users/:id&quot;, {
+    schema: {
+      tags: [&quot;Users&quot;],
+      summary: &quot;Buscar usuário&quot;,
+      description: &quot;Localiza um usuário pelo seu UUID.&quot;,
+      operationId: &quot;findUser&quot;,
+      params: FindUserParamSchema,
+      response: { 200: UserSchema, 400: ValidationErrorSchema, 404: NotFoundErrorSchema },
+    },
+  }, FindUserByIdHandler);
+
+  route.patch(&quot;/users/:id&quot;, {
+    schema: {
+      tags: [&quot;Users&quot;],
+      summary: &quot;Atualizar usuário&quot;,
+      description: &quot;Atualiza os campos enviados e preserva os demais.&quot;,
+      operationId: &quot;updateUser&quot;,
+      params: FindUserParamSchema,
+      body: UpdateUserPayloadSchema,
+      response: { 200: UserSchema, 400: ValidationErrorSchema, 404: NotFoundErrorSchema },
+    },
+  }, UpdateUserHandler);
+
+  route.delete(&quot;/users/:id&quot;, {
+    schema: {
+      tags: [&quot;Users&quot;],
+      summary: &quot;Remover usuário&quot;,
+      description: &quot;Exclui o usuário e encerra a resposta sem corpo.&quot;,
+      operationId: &quot;deleteUser&quot;,
+      params: FindUserParamSchema,
+      response: {
+        204: z.null().describe(&quot;Usuário removido, sem conteúdo&quot;),
+        400: ValidationErrorSchema,
+        404: NotFoundErrorSchema,
+      },
+    },
+  }, DeleteUserHandler);
+};
+</code></pre></section>
+<section class="step"><h2 class="section-title">13. server.ts completo</h2><pre><code class="language-ts">import {
+  hasZodFastifySchemaValidationErrors,
+  isResponseSerializationError,
+  jsonSchemaTransform,
+  jsonSchemaTransformObject,
+  serializerCompiler,
+  validatorCompiler,
+} from &quot;@fastify/type-provider-zod&quot;;
+import swagger from &quot;@fastify/swagger&quot;;
+import scalar from &quot;@scalar/fastify-api-reference&quot;;
+import fastify from &quot;fastify&quot;;
+import { z } from &quot;zod/v4&quot;;
+import { UserRoutes, ValidationErrorCodes } from &quot;./routes&quot;;
+
+const server = fastify();
+const apiTitle = &quot;CRUD API&quot;;
+
+server.setValidatorCompiler(validatorCompiler);
+server.setSerializerCompiler(serializerCompiler);
+
+server.setErrorHandler(function (error, _request, response) {
+  if (hasZodFastifySchemaValidationErrors(error)) {
+    const { validationContext, validation } = error;
+    const code = ValidationErrorCodes[validationContext ?? &quot;fallback&quot;];
+
+    return response.status(400).send({
+      status: 400,
+      code,
+      cause: validation.map((issue) =&gt; ({
+        path: issue.instancePath,
+        message: issue.message ?? &quot;Valor inválido.&quot;,
+      })),
+    });
+  }
+
+  if (isResponseSerializationError(error)) {
+    console.error(error);
+
+    return response.status(500).send({
+      status: 500,
+      code: &quot;RESPONSE_SERIALIZATION_ERROR&quot;,
+      cause: &quot;Erro interno ao serializar a resposta.&quot;,
+    });
+  }
+
+  if (error instanceof Error &amp;&amp; &quot;statusCode&quot; in error &amp;&amp; error.statusCode === 400) {
+    return response.status(400).send({
+      status: 400,
+      code: ValidationErrorCodes.body,
+      cause: [{ path: &quot;&quot;, message: error.message }],
+    });
+  }
+
+  return response.send(error);
+});
+
+await server.register(swagger, {
+  openapi: {
+    openapi: &quot;3.1.0&quot;,
+    info: {
+      title: apiTitle,
+      description: &quot;API do curso para operações de cadastro. O recurso desta aula é usuários.&quot;,
+      version: &quot;1.0.0&quot;,
+    },
+    servers: [{ url: &quot;/&quot; }],
+    tags: [{ name: &quot;Users&quot;, description: &quot;Gerenciamento de usuários&quot; }],
   },
-}, CreateUserHandler);
-</code></pre>
-<p>Você já pode testar o efeito de um único erro. Envie <code>email: "marcos"</code> e espere <code>400 INVALID_PAYLOAD</code>, com <code>/email</code> na resposta. Em seguida envie <code>email: "marcos@example.com"</code>. O handler será executado e a API devolverá <code>201</code> com o ID gerado. O <code>GET /users</code> deve trazer apenas o cadastro aceito.</p><p class="key">Os schemas usados na rota também descrevem a API que o Scalar exibe.</p>
-</section>
-<section class="terms" aria-labelledby="section-6">
-  <h2 id="section-6" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8m-8 4h8m-8 4h4"/></svg>
-    Termos
-  </h2>
-  <table>
+  transform: jsonSchemaTransform,
+  transformObject: jsonSchemaTransformObject,
+});
+
+await server.register(scalar, {
+  routePrefix: &quot;/docs&quot;,
+  configuration: {
+    title: apiTitle,
+    theme: &quot;purple&quot;,
+    layout: &quot;modern&quot;,
+  },
+});
+
+server.get(&quot;/&quot;, {
+  schema: { hide: true, response: { 200: z.string() } },
+}, function (request, response) {
+  console.log(&quot;Request ID:&quot;, request.id);
+  console.log(&quot;Request IP:&quot;, request.ip);
+  console.log(&quot;Request Method:&quot;, request.method);
+
+  return response.send(&quot;Hello World!&quot;);
+});
+
+server.register(UserRoutes);
+
+server.listen({ host: &quot;0.0.0.0&quot;, port: 3333 }, function (error, address) {
+  if (error) {
+    console.error(error);
+    process.exit(1);
+  }
+
+  console.log(&quot;Server listening on:&quot;, address);
+  console.log(&quot;Documentation:&quot;, `${address}/docs`);
+});
+</code></pre></section>
+<section class="terms"><h2 class="section-title">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8m-8 4h8m-8 4h4"/></svg>
+Termos
+</h2><table>
 <thead>
 <tr>
 <th>Termo</th>
@@ -266,14 +674,11 @@ type CreateUserPayload = z.infer&lt;typeof CreateUserPayloadSchema&gt;;
 <td>Referência usada no OpenAPI para apontar para uma definição reutilizável.</td>
 </tr>
 </tbody>
-</table>
-</section>
-<section class="quiz" aria-labelledby="section-7">
-  <h2 id="section-7" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
-    Confira se você entendeu
-  </h2>
-
+</table></section>
+<section class="quiz"><h2 class="section-title">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+Confira se você entendeu
+</h2>
 <fieldset>
   <legend><span class="number">1.</span> POST /users recebeu e-mail inválido. Qual parte impede que ele seja cadastrado?</legend>
   <div class="choices"><button type="button" aria-pressed="false" data-correct="false">A interface do Scalar.</button>
@@ -317,144 +722,16 @@ type CreateUserPayload = z.infer&lt;typeof CreateUserPayloadSchema&gt;;
 <button type="button" aria-pressed="false" data-correct="false">No schema da resposta 500.</button></div>
   <p class="feedback" role="status" aria-live="polite"></p>
   <p class="print-answer">Os tipos do provedor ficam no escopo em que ele foi aplicado. FastifyPluginAsyncZod já tipa o plugin com Zod.</p>
-</fieldset>
-</section>
-<section class="sources" aria-labelledby="section-8">
-  <h2 id="section-8" class="section-title">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15"/></svg>
-    Fontes
-  </h2>
-  <ul>
+</fieldset></section>
+<section class="sources"><h2 class="section-title">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15"/></svg>
+Fontes
+</h2><ul>
 <li>Próxima leitura. <a href="https://fastify.dev/docs/latest/Reference/Type-Providers/#zod">Fastify · Type Providers, seção Zod</a></li>
 <li><a href="https://github.com/fastify/fastify-type-provider-zod">Fastify · Provedor Zod e integração com Swagger</a></li>
 <li><a href="https://scalar.com/products/api-references/integrations/fastify">Scalar · Fastify integration</a></li>
-</ul>
-</section>
-<details class="workshop">
-  <summary>Laboratório da aula 3</summary>
-  <p>A implementação está na <a href="https://github.com/jhollyfer/cts/tree/aula-3">branch <code>aula-3</code></a>. Em um clone do repositório, execute:</p>
-<pre><code class="language-bash">git fetch origin aula-3
-git switch --track origin/aula-3
-pnpm install --frozen-lockfile
-pnpm typecheck
-pnpm dev
-</code></pre>
-<p>Se a branch local já existe, use <code>git switch aula-3</code>. Depois de iniciar a API, abra <a href="http://localhost:3333/docs">Scalar</a>, <a href="http://localhost:3333/docs/openapi.json">OpenAPI JSON</a> ou <a href="http://localhost:3333/docs/openapi.yaml">OpenAPI YAML</a>.</p>
-<h3>1. Ligue o Fastify ao Zod</h3>
-<p>O projeto usa <code>@fastify/type-provider-zod</code>, <code>@fastify/swagger</code>, <code>@scalar/fastify-api-reference</code> e Zod 4. O pacote <code>openapi-types</code> fica nas dependências de desenvolvimento. Em <code>server.ts</code>, <code>setValidatorCompiler(validatorCompiler)</code> habilita a validação e <code>setSerializerCompiler(serializerCompiler)</code> habilita a serialização por schema. A documentação do Fastify mostra <code>withTypeProvider&lt;ZodTypeProvider&gt;()</code> para habilitar a inferência onde a rota é declarada. Com o handler escrito dentro da declaração, o tipo de <code>request.query.search</code> é inferido diretamente do schema.</p>
-<pre><code class="language-ts">import type { ZodTypeProvider } from &quot;@fastify/type-provider-zod&quot;;
-
-server.withTypeProvider&lt;ZodTypeProvider&gt;().get(&quot;/exemplo&quot;, {
-  schema: { querystring: z.object({ search: z.string() }) },
-}, function (request, reply) {
-  return reply.send({ search: request.query.search });
-});
-</code></pre>
-<p>Esse trecho é um exemplo isolado. O type provider vale no escopo onde é aplicado. Na CRUD API, <code>UserRoutes</code> usa <code>FastifyPluginAsyncZod</code>, o tipo de plugin documentado pelo provedor. Os handlers declarados em separado recebem a anotação explícita com o tipo derivado do schema.</p>
-<h3>2. Gere o OpenAPI e abra o Scalar</h3>
-<p>Registre <code>@fastify/swagger</code> em modo OpenAPI 3.1 <strong>antes</strong> das rotas. <code>jsonSchemaTransform</code> converte os schemas Zod em JSON Schema. <code>jsonSchemaTransformObject</code> leva os schemas registrados para <code>components.schemas</code>. O <code>UserSchema</code> tem <code>.meta({ id: "User", ... })</code> para que as respostas apontem para o componente <code>User</code> com <code>$ref</code>.</p>
-<p>O Scalar é um módulo ESM. A documentação mostra o uso de <code>import()</code> e aceita o <code>import</code> no topo de projetos ESM, como o nosso. O trecho abaixo registra o plugin no prefixo escolhido para a CRUD API.</p>
-<pre><code class="language-ts">import scalar from &quot;@scalar/fastify-api-reference&quot;;
-
-await server.register(scalar, {
-  routePrefix: &quot;/docs&quot;,
-  configuration: { title: apiTitle, theme: &quot;purple&quot;, layout: &quot;modern&quot; },
-});
-</code></pre>
-<p>O Scalar detecta o Swagger registrado no servidor e serve a interface em <code>/docs</code> e os documentos em <code>/docs/openapi.json</code> e <code>/docs/openapi.yaml</code>. No JSON, abra <code>paths["/users"].post</code> e localize <code>requestBody</code> e a resposta <code>201</code>. Os exemplos do e-mail e do perfil vêm de <code>.meta({ examples: [...] })</code>.</p>
-<table>
-<thead>
-<tr>
-<th>Campo no <code>schema</code> da rota</th>
-<th>O que descreve</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>tags</code>, <code>summary</code> e <code>description</code></td>
-<td>Grupo, título e descrição da operação.</td>
-</tr>
-<tr>
-<td><code>operationId</code></td>
-<td>Identificador único da operação no documento.</td>
-</tr>
-<tr>
-<td><code>body</code>, <code>params</code>, <code>querystring</code> e <code>headers</code></td>
-<td>Dados de entrada por parte da requisição.</td>
-</tr>
-<tr>
-<td><code>response</code></td>
-<td>Formato de resposta por status HTTP.</td>
-</tr>
-<tr>
-<td><code>security</code>, <code>deprecated</code> e <code>hide</code></td>
-<td>Requisitos de autenticação, indicação de descontinuação e controle de visibilidade, respectivamente.</td>
-</tr>
-</tbody>
-</table>
-<h3>3. Compare o cadastro válido com o inválido</h3>
-<pre><code class="language-bash">curl -i -X POST http://localhost:3333/users \
-  -H 'Content-Type: application/json' \
-  -d '{&quot;name&quot;:&quot;Marcos Rodrigues&quot;,&quot;email&quot;:&quot;marcos@example.com&quot;,&quot;role&quot;:&quot;CLIENT&quot;}'
-
-curl -i -X POST http://localhost:3333/users \
-  -H 'Content-Type: application/json' \
-  -d '{&quot;name&quot;:&quot;Marcos Rodrigues&quot;,&quot;email&quot;:&quot;marcos&quot;,&quot;role&quot;:&quot;CLIENT&quot;}'
-</code></pre>
-<p>O primeiro pedido responde <code>201</code> com um UUID novo. O segundo responde <code>400</code> com o problema no e-mail.</p>
-<pre><code class="language-json">{
-  &quot;status&quot;: 400,
-  &quot;code&quot;: &quot;INVALID_PAYLOAD&quot;,
-  &quot;cause&quot;: [
-    { &quot;path&quot;: &quot;/email&quot;, &quot;message&quot;: &quot;Informe um e-mail válido.&quot; }
-  ]
-}
-</code></pre>
-<p>No <code>setErrorHandler</code>, <code>hasZodFastifySchemaValidationErrors</code> identifica as falhas de entrada. O contexto corresponde à parte da requisição que falhou. Por exemplo, um UUID inválido retorna <code>INVALID_PARAMETER</code>. O predicado <code>isResponseSerializationError</code> identifica uma resposta incompatível com o schema. Nesse caso o servidor registra o erro internamente e devolve <code>500</code>.</p>
-<h3>4. Use o ID gerado para completar o CRUD</h3>
-<p>Substitua <code>&lt;id&gt;</code> pelo UUID devolvido no cadastro.</p>
-<table>
-<thead>
-<tr>
-<th>Operação</th>
-<th>Resultado esperado</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>GET /users</code></td>
-<td><code>200</code> e a lista de usuários.</td>
-</tr>
-<tr>
-<td><code>GET /users/&lt;id&gt;</code></td>
-<td><code>200</code> e o usuário encontrado.</td>
-</tr>
-<tr>
-<td><code>PATCH /users/&lt;id&gt;</code> com <code>{"role":"MANAGER"}</code></td>
-<td><code>200</code> com o novo perfil e os demais campos preservados.</td>
-</tr>
-<tr>
-<td><code>DELETE /users/&lt;id&gt;</code></td>
-<td><code>204</code> e corpo vazio.</td>
-</tr>
-<tr>
-<td><code>GET /users/&lt;id&gt;</code> depois da remoção</td>
-<td><code>404 NOT_FOUND</code>.</td>
-</tr>
-<tr>
-<td><code>GET /users/id-invalido</code></td>
-<td><code>400 INVALID_PARAMETER</code>.</td>
-</tr>
-</tbody>
-</table>
-<p>Os usuários ficam em memória e a lista recomeça vazia quando o servidor reinicia.</p>
-<h3>5. Exercício de extensão</h3>
-<p>Adicione <code>querystring</code> ao <code>GET /users</code> para receber <code>page</code> e <code>perPage</code>. Comece com <code>z.coerce.number().int().positive().default(1)</code> para <code>page</code> e limite <code>perPage</code> a 100. Confira se <code>?page=2</code> chega ao handler como número, se <code>?page=0</code> devolve <code>400</code> e se o Scalar exibe os dois parâmetros. Inclua o schema de erro <code>400</code> na rota ao fazer essa alteração.</p>
-</details>
-<footer><nav aria-label="Aulas e formatos">
-  <a href="../001-configurando-primeiro-servidor/lesson.html">Aula 1</a> <a href="../002-criando-primeiras-rotas/lesson.html">Aula 2</a>
-  <a href="../../aulas/003-contrato-http-da-crud-api.md">Versão Markdown</a>
-</nav></footer>
+</ul></section>
+<footer><nav aria-label="Aulas e formatos"><a href="../../index.html">Índice das aulas</a> <a href="https://github.com/jhollyfer/cts/blob/completo/aulas/003-contrato-http-da-crud-api.md">Versão Markdown</a> <a href="../001-configurando-primeiro-servidor/lesson.html">Aula 1</a> <a href="../002-criando-primeiras-rotas/lesson.html">Aula 2</a></nav></footer>
 </main>
 <script>
 document.querySelectorAll(".choices button").forEach((button) => {
