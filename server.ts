@@ -22,6 +22,6 @@ server.get("/", function (request, response) {
   return response.send("Hello World!");
 });
 
-server.register(UserRoutes(route));
+server.register(UserRoutes);
 
 server.listen(options, handler);

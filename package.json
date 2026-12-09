@@ -25,6 +25,9 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "@fastify/swagger": "^9.9.6",
+    "@fastify/type-provider-zod": "^1.0.4",
+    "@scalar/fastify-api-reference": "^1.87.1",
     "fastify": "^5.12.8",
     "zod": "^4.6.7"
   }
