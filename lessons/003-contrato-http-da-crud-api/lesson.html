@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Aula 3 · O contrato HTTP da CRUD API</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=Oxanium:wght@600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --ink: #1b2632; --body: #263444; --muted: #4a5d72;
+  --line: #e3e8ed; --border: #cbd3db; --subtle: #f5f7f9; --blue: #3767a8;
+  --sand: #fcfaf7; --sand-line: #e6d5c1; --sand-text: #5b4630; --result: #c9a96e;
+  --purple: #5a4bd1; --right: #2f8a5b; --wrong: #b83a31;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: #fff; color: var(--body); font: 16px/1.65 Onest, system-ui, sans-serif }
+main { width: min(760px, calc(100% - 32px)); margin: 0 auto; padding: 48px 0 64px }
+h1 { margin: 0; font-size: clamp(24px, 4.2vw, 30px); line-height: 1.2; font-weight: 700 }
+h1, h2, h3 { color: var(--ink); letter-spacing: -.03em; text-wrap: balance }
+h2, h3 { font-weight: 600 }
+h3 { margin-top: 28px; font-size: 19px }
+.header > p { margin: 12px 0 20px; color: var(--muted) }
+section { border-top: 1px solid var(--line); padding-top: 22px; margin-top: 28px; --accent: var(--blue) }
+section:nth-of-type(2) { --accent: #8a6117 }
+section:nth-of-type(3), section.terms { --accent: var(--purple) }
+section:nth-of-type(4) { --accent: #216c46 }
+section:nth-of-type(5) { --accent: #0c717a }
+section.sources { --accent: #8a6a3f }
+.section-title {
+  margin: 0 0 16px; display: flex; align-items: center; gap: 10px;
+  font: 600 12px/1.4 Oxanium, system-ui, sans-serif; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--accent);
+}
+.section-title svg {
+  flex: 0 0 26px; width: 26px; height: 26px; padding: 5px; border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 12%, white);
+}
+p { margin: 0 0 13px }
+a { color: #23548d; text-underline-offset: 3px }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px }
+figure { margin: 0 }
+.map { padding: 8px 12px; background: var(--subtle); border: 1px solid var(--line); border-radius: 4px }
+.map svg { display: block; width: 100%; height: auto }
+.map .mobile { display: none }
+.map rect { fill: white; stroke: var(--border) }
+.map rect.focus { fill: var(--sand); stroke: var(--result) }
+.map text { fill: var(--ink); text-anchor: middle; dominant-baseline: middle; font: 500 13px Onest, system-ui, sans-serif }
+.map .data { stroke: var(--blue); fill: none }
+.map .result { stroke: var(--result); fill: none }
+.map marker path { fill: var(--blue) }
+.map marker.return path { fill: var(--result) }
+code, pre, .number { font-family: var(--mono); font-variant-numeric: tabular-nums }
+code { font-size: .9em; overflow-wrap: anywhere; background: var(--subtle); padding: .12em .22em; border-radius: 4px }
+pre { background: #0f161e; color: #d9dfe5; border: 1px solid #0f161e; border-radius: 4px; padding: 15px; overflow-x: auto; line-height: 1.5 }
+pre code { background: none; padding: 0 }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: .94rem }
+th, td { text-align: left; vertical-align: top; border: 1px solid var(--line); padding: 8px 10px; overflow-wrap: anywhere }
+th { background: var(--subtle); color: var(--ink); font-weight: 600 }
+.terms td:first-child { color: var(--purple); font-weight: 600; width: 28% }
+.key { margin-top: 20px; border: 1px solid var(--sand-line); border-radius: 4px; background: var(--sand); color: var(--sand-text); padding: 14px }
+fieldset { margin: 0 0 16px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; min-inline-size: 0 }
+legend { padding: 0 5px; font-weight: 600 }
+.choices { display: grid; gap: 7px }
+.choices button { width: 100%; text-align: left; border: 1px solid var(--border); background: #fff; color: var(--body); border-radius: 4px; padding: 8px 10px; font: 500 15px/1.5 Onest, system-ui, sans-serif; cursor: pointer }
+.choices button:hover { background: var(--subtle) }
+.choices button[data-state="right"] { color: #1c5d3c; border-color: var(--right); background: #e3f3ea }
+.choices button[data-state="wrong"] { color: #86291f; border-color: var(--wrong); background: #fbe6e3 }
+.feedback { font-size: .92rem; margin: 8px 0 0 }
+.feedback:empty { margin: 0 }
+.print-answer { display: none }
+.workshop { margin-top: 24px; border: 1px solid var(--border); border-radius: 4px; padding: 12px 16px }
+.workshop > summary { font-weight: 600; cursor: pointer }
+.workshop[open] > summary { margin-bottom: 16px }
+footer { margin-top: 22px }
+footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px }
+@media (max-width: 620px) {
+  main { padding-top: 24px }
+  .map .desktop { display: none }
+  .map .mobile { display: block; max-width: 350px; margin-inline: auto }
+}
+@media print {
+  main { width: 100%; margin: 0; padding: 0 }
+  .map .desktop { display: block }
+  .map .mobile, .choices, .feedback, footer { display: none }
+  .print-answer { display: block }
+  pre { white-space: pre-wrap; break-inside: avoid }
+  figure, fieldset { break-inside: avoid }
+}
+</style>
+</head>
+<body>
+<main>
+<header class="header">
+  <h1>Aula 3 · O contrato HTTP da CRUD API</h1>
+  <p>Use os schemas Zod do cadastro de usuários para validar requisições, conferir respostas e gerar a documentação interativa.</p>
+</header>
+<figure class="map">
+
+<svg class="desktop" viewBox="0 0 728 132" role="img" aria-labelledby="map-desktop">
+  <title id="map-desktop">O schema Zod liga a rota ao handler e à resposta. O mesmo schema alimenta o OpenAPI exibido pelo Scalar.</title>
+  <defs>
+    <marker id="desktop-data" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+      <path d="M0 0 6 3 0 6Z"/>
+    </marker>
+    <marker id="desktop-result" class="return" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+      <path d="M0 0 6 3 0 6Z"/>
+    </marker>
+  </defs>
+  <path class="data" d="M136 33.0 H147" marker-end="url(#desktop-data)"/> <path class="data" d="M282 33.0 H293" marker-end="url(#desktop-data)"/> <path class="data" d="M428 33.0 H439" marker-end="url(#desktop-data)"/> <path class="result" d="M574 33.0 H585" marker-end="url(#desktop-result)"/> <path class="data" d="M362.0 54 V79" marker-end="url(#desktop-data)"/> <path class="data" d="M428 103.0 H439" marker-end="url(#desktop-data)"/>
+  <rect x="4" y="12" width="132" height="42" rx="4"/> <text x="70.0" y="33.0">Cliente</text> <rect x="150" y="12" width="132" height="42" rx="4"/> <text x="216.0" y="33.0">Rota Fastify</text> <rect class="focus" x="296" y="12" width="132" height="42" rx="4"/> <text x="362.0" y="33.0">Schema Zod</text> <rect x="442" y="12" width="132" height="42" rx="4"/> <text x="508.0" y="33.0">Handler</text> <rect x="588" y="12" width="132" height="42" rx="4"/> <text x="654.0" y="33.0">Resposta HTTP</text> <rect x="296" y="82" width="132" height="42" rx="4"/> <text x="362.0" y="103.0">OpenAPI</text> <rect x="442" y="82" width="132" height="42" rx="4"/> <text x="508.0" y="103.0">Scalar</text>
+</svg>
+
+<svg class="mobile" viewBox="0 0 320 290" role="img" aria-labelledby="map-mobile">
+  <title id="map-mobile">O schema Zod liga a rota ao handler e à resposta. O mesmo schema alimenta o OpenAPI exibido pelo Scalar.</title>
+  <defs>
+    <marker id="mobile-data" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+      <path d="M0 0 6 3 0 6Z"/>
+    </marker>
+    <marker id="mobile-result" class="return" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+      <path d="M0 0 6 3 0 6Z"/>
+    </marker>
+  </defs>
+  <path class="data" d="M94.0 49 V60" marker-end="url(#mobile-data)"/> <path class="data" d="M94.0 107 V118" marker-end="url(#mobile-data)"/> <path class="data" d="M94.0 165 V176" marker-end="url(#mobile-data)"/> <path class="result" d="M94.0 223 V234" marker-end="url(#mobile-result)"/> <path class="data" d="M182 143.0 H203" marker-end="url(#mobile-data)"/> <path class="data" d="M260.0 165 V176" marker-end="url(#mobile-data)"/>
+  <rect x="6" y="5" width="176" height="44" rx="4"/> <text x="94.0" y="27.0">Cliente</text> <rect x="6" y="63" width="176" height="44" rx="4"/> <text x="94.0" y="85.0">Rota Fastify</text> <rect class="focus" x="6" y="121" width="176" height="44" rx="4"/> <text x="94.0" y="143.0">Schema Zod</text> <rect x="6" y="179" width="176" height="44" rx="4"/> <text x="94.0" y="201.0">Handler</text> <rect x="6" y="237" width="176" height="44" rx="4"/> <text x="94.0" y="259.0">Resposta HTTP</text> <rect x="206" y="121" width="108" height="44" rx="4"/> <text x="260.0" y="143.0">OpenAPI</text> <rect x="206" y="179" width="108" height="44" rx="4"/> <text x="260.0" y="201.0">Scalar</text>
+</svg>
+</figure>
+<section class="step" aria-labelledby="section-1">
+  <h2 id="section-1" class="section-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18v12H3zM3 9h18M6 7.5h1"/></svg>
+    1. Marcos quer testar o cadastro
+  </h2>
+  <p>Marcos abre a documentação da CRUD API, escolhe <code>POST /users</code> e envia nome, e-mail e perfil. A tela precisa mostrar os campos aceitos e os resultados possíveis. O servidor precisa aplicar essas mesmas regras quando o pedido chega.</p>
+</section>
+<section class="step" aria-labelledby="section-2">
+  <h2 id="section-2" class="section-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3 2 20h20L12 3zM12 9v4m0 3v.5"/></svg>
+    2. Validação e documentação podem divergir
+  </h2>
+  <p>Na aula 2, cada handler chama <code>safeParse</code>. Imagine que o servidor passe a exigir um e-mail válido enquanto o exemplo da documentação ainda mostra <code>"email": "marcos"</code>. Marcos copia o exemplo, recebe <code>400</code> e precisa conferir no código qual regra vale.</p>
+<p>O mesmo problema aparece na saída. Se o documento promete um <code>id</code> em <code>201</code> e o handler esquece de enviá-lo, o cliente recebe uma resposta fora do formato combinado.</p>
+</section>
+<section class="step" aria-labelledby="section-3">
+  <h2 id="section-3" class="section-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="5"/><path d="m14 14 6 6"/></svg>
+    3. A rota precisa conhecer a entrada e a saída
+  </h2>
+  <p>A regra para o nome e o e-mail só precisa estar escrita no schema. Ao associar o schema à rota, você diz ao Fastify quais dados conferir e em que situações usá-lo. O TypeScript também consegue derivar os tipos, e o gerador de documentação consegue ler as mesmas definições.</p>
+</section>
+<section class="step" aria-labelledby="section-4">
+  <h2 id="section-4" class="section-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 5h7l4 4v10H3zM10 5v4h4M7 13h3m-3 3h4m6-7h4m-4 4h4m-4 4h4"/></svg>
+    4. Esse acordo é o contrato HTTP
+  </h2>
+  <p>O <strong>contrato HTTP</strong> descreve a operação, o que entra nela e o que pode sair, por código de resposta. Nesta aula, os schemas Zod dão forma aos dados. O provedor conecta esses schemas ao Fastify. O Swagger publica o contrato em OpenAPI, e o Scalar exibe esse documento e permite enviar requisições.</p>
+<table>
+<thead>
+<tr>
+<th>Peça</th>
+<th>Onde atua</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>validatorCompiler</code></td>
+<td>Valida o corpo e os parâmetros antes de rodar o handler.</td>
+</tr>
+<tr>
+<td><code>FastifyPluginAsyncZod</code></td>
+<td>Aplica o provedor de tipos ao plugin das rotas.</td>
+</tr>
+<tr>
+<td><code>serializerCompiler</code></td>
+<td>Confere e converte a resposta de acordo com o schema do status.</td>
+</tr>
+<tr>
+<td><code>@fastify/swagger</code></td>
+<td>Gera o documento OpenAPI 3.1 a partir das rotas e dos schemas convertidos.</td>
+</tr>
+<tr>
+<td><code>@scalar/fastify-api-reference</code></td>
+<td>Exibe o documento e permite interagir com a API pelo navegador.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="step" aria-labelledby="section-5">
+  <h2 id="section-5" class="section-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
+    5. Conecte o schema à rota e teste o contrato
+  </h2>
+  <p>Em <code>routes.ts</code>, <code>UserSchema</code> declara o usuário completo. Use <code>omit</code> para tirar o ID do cadastro, <code>partial</code> para deixar opcionais os campos do <code>PATCH</code> e <code>pick</code> para reutilizar a regra do ID no parâmetro de caminho:</p>
+<pre><code class="language-ts">const CreateUserPayloadSchema = UserSchema.omit({ id: true });
+const UpdateUserPayloadSchema = CreateUserPayloadSchema.partial();
+const FindUserParamSchema = UserSchema.pick({ id: true });
+
+type CreateUserPayload = z.infer&lt;typeof CreateUserPayloadSchema&gt;;
+</code></pre>
+<p>Os handlers são declarados separadamente. Por isso <code>CreateUserHandler</code> recebe <code>Request&lt;{ Body: CreateUserPayload }&gt;</code>. O tipo vem do schema, e o compilador de validação garante que o pedido passou pelas regras quando o handler lê <code>request.body</code>.</p>
+<pre><code class="language-ts">route.post(&quot;/users&quot;, {
+  schema: {
+    tags: [&quot;Users&quot;],
+    summary: &quot;Criar usuário&quot;,
+    description: &quot;Cadastra um usuário e gera seu ID.&quot;,
+    operationId: &quot;createUser&quot;,
+    body: CreateUserPayloadSchema,
+    response: { 201: UserSchema, 400: ValidationErrorSchema },
+  },
+}, CreateUserHandler);
+</code></pre>
+<p>Você já pode testar o efeito de um único erro. Envie <code>email: "marcos"</code> e espere <code>400 INVALID_PAYLOAD</code>, com <code>/email</code> na resposta. Em seguida envie <code>email: "marcos@example.com"</code>. O handler será executado e a API devolverá <code>201</code> com o ID gerado. O <code>GET /users</code> deve trazer apenas o cadastro aceito.</p><p class="key">Os schemas usados na rota também descrevem a API que o Scalar exibe.</p>
+</section>
+<section class="terms" aria-labelledby="section-6">
+  <h2 id="section-6" class="section-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8m-8 4h8m-8 4h4"/></svg>
+    Termos
+  </h2>
+  <table>
+<thead>
+<tr>
+<th>Termo</th>
+<th>O que é</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contrato HTTP</td>
+<td>Descrição da operação, dos dados de entrada e das respostas possíveis.</td>
+</tr>
+<tr>
+<td>Schema Zod</td>
+<td>Definição executável das regras que uma entrada ou saída deve atender.</td>
+</tr>
+<tr>
+<td>Type provider</td>
+<td>Integração que permite ao Fastify associar schemas a tipos TypeScript.</td>
+</tr>
+<tr>
+<td>Inferência</td>
+<td>Derivação de um tipo a partir de uma definição, como <code>z.infer&lt;typeof UserSchema&gt;</code>.</td>
+</tr>
+<tr>
+<td>Validação</td>
+<td>Checagem dos dados recebidos antes de executar o handler.</td>
+</tr>
+<tr>
+<td>Serialização</td>
+<td>Conversão do valor devolvido pelo handler para o formato enviado ao cliente.</td>
+</tr>
+<tr>
+<td>OpenAPI</td>
+<td>Especificação que descreve as operações de uma API HTTP em um documento. Evite “tela do Swagger”.</td>
+</tr>
+<tr>
+<td>Scalar</td>
+<td>Referência interativa que lê o OpenAPI e pode enviar pedidos à API.</td>
+</tr>
+<tr>
+<td>JSON Pointer</td>
+<td>Caminho para indicar um valor dentro do JSON, como <code>/email</code>.</td>
+</tr>
+<tr>
+<td><code>$ref</code></td>
+<td>Referência usada no OpenAPI para apontar para uma definição reutilizável.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="quiz" aria-labelledby="section-7">
+  <h2 id="section-7" class="section-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+    Confira se você entendeu
+  </h2>
+
+<fieldset>
+  <legend><span class="number">1.</span> POST /users recebeu e-mail inválido. Qual parte impede que ele seja cadastrado?</legend>
+  <div class="choices"><button type="button" aria-pressed="false" data-correct="false">A interface do Scalar.</button>
+<button type="button" aria-pressed="false" data-correct="false">O serializerCompiler.</button>
+<button type="button" aria-pressed="false" data-correct="true">O validatorCompiler antes de chamar o handler.</button></div>
+  <p class="feedback" role="status" aria-live="polite"></p>
+  <p class="print-answer">O compilador de validação usa o schema do body e a API devolve 400 INVALID_PAYLOAD.</p>
+</fieldset>
+
+<fieldset>
+  <legend><span class="number">2.</span> A criação devolveu 201 sem o ID exigido pelo schema. Que erro se espera?</legend>
+  <div class="choices"><button type="button" aria-pressed="false" data-correct="true">500 na serialização da resposta.</button>
+<button type="button" aria-pressed="false" data-correct="false">400 de parâmetro.</button>
+<button type="button" aria-pressed="false" data-correct="false">404 de usuário.</button></div>
+  <p class="feedback" role="status" aria-live="polite"></p>
+  <p class="print-answer">O contrato da saída exige o ID. O tratamento global devolve 500 se a resposta não passa pela serialização.</p>
+</fieldset>
+
+<fieldset>
+  <legend><span class="number">3.</span> Você mudou o exemplo de e-mail em .meta(). Onde o novo exemplo deve aparecer?</legend>
+  <div class="choices"><button type="button" aria-pressed="false" data-correct="false">Apenas no log do handler.</button>
+<button type="button" aria-pressed="false" data-correct="true">No OpenAPI gerado e na interface do Scalar.</button>
+<button type="button" aria-pressed="false" data-correct="false">No nome da rota POST /users.</button></div>
+  <p class="feedback" role="status" aria-live="polite"></p>
+  <p class="print-answer">O Swagger gera o documento usando os metadados do schema, e o Scalar lê esse documento.</p>
+</fieldset>
+
+<fieldset>
+  <legend><span class="number">4.</span> Uma busca recebeu um UUID bem formado que não existe na lista. Qual resposta faz sentido?</legend>
+  <div class="choices"><button type="button" aria-pressed="false" data-correct="false">400 INVALID_PARAMETER.</button>
+<button type="button" aria-pressed="false" data-correct="true">404 NOT_FOUND.</button>
+<button type="button" aria-pressed="false" data-correct="false">204 sem conteúdo.</button></div>
+  <p class="feedback" role="status" aria-live="polite"></p>
+  <p class="print-answer">O parâmetro passa pela validação. A busca executa e devolve 404 porque não encontrou o cadastro.</p>
+</fieldset>
+
+<fieldset>
+  <legend><span class="number">5.</span> Você criou um plugin para novas rotas. Onde aplicar o type provider para obter inferência nesse plugin?</legend>
+  <div class="choices"><button type="button" aria-pressed="false" data-correct="true">No escopo do próprio plugin.</button>
+<button type="button" aria-pressed="false" data-correct="false">Na configuração do Scalar.</button>
+<button type="button" aria-pressed="false" data-correct="false">No schema da resposta 500.</button></div>
+  <p class="feedback" role="status" aria-live="polite"></p>
+  <p class="print-answer">Os tipos do provedor ficam no escopo em que ele foi aplicado. FastifyPluginAsyncZod já tipa o plugin com Zod.</p>
+</fieldset>
+</section>
+<section class="sources" aria-labelledby="section-8">
+  <h2 id="section-8" class="section-title">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15"/></svg>
+    Fontes
+  </h2>
+  <ul>
+<li>Próxima leitura. <a href="https://fastify.dev/docs/latest/Reference/Type-Providers/#zod">Fastify · Type Providers, seção Zod</a></li>
+<li><a href="https://github.com/fastify/fastify-type-provider-zod">Fastify · Provedor Zod e integração com Swagger</a></li>
+<li><a href="https://scalar.com/products/api-references/integrations/fastify">Scalar · Fastify integration</a></li>
+</ul>
+</section>
+<details class="workshop">
+  <summary>Laboratório da aula 3</summary>
+  <p>A implementação está na <a href="https://github.com/jhollyfer/cts/tree/aula-3">branch <code>aula-3</code></a>. Em um clone do repositório, execute:</p>
+<pre><code class="language-bash">git fetch origin aula-3
+git switch --track origin/aula-3
+pnpm install --frozen-lockfile
+pnpm typecheck
+pnpm dev
+</code></pre>
+<p>Se a branch local já existe, use <code>git switch aula-3</code>. Depois de iniciar a API, abra <a href="http://localhost:3333/docs">Scalar</a>, <a href="http://localhost:3333/docs/openapi.json">OpenAPI JSON</a> ou <a href="http://localhost:3333/docs/openapi.yaml">OpenAPI YAML</a>.</p>
+<h3>1. Ligue o Fastify ao Zod</h3>
+<p>O projeto usa <code>@fastify/type-provider-zod</code>, <code>@fastify/swagger</code>, <code>@scalar/fastify-api-reference</code> e Zod 4. O pacote <code>openapi-types</code> fica nas dependências de desenvolvimento. Em <code>server.ts</code>, <code>setValidatorCompiler(validatorCompiler)</code> habilita a validação e <code>setSerializerCompiler(serializerCompiler)</code> habilita a serialização por schema. A documentação do Fastify mostra <code>withTypeProvider&lt;ZodTypeProvider&gt;()</code> para habilitar a inferência onde a rota é declarada. Com o handler escrito dentro da declaração, o tipo de <code>request.query.search</code> é inferido diretamente do schema.</p>
+<pre><code class="language-ts">import type { ZodTypeProvider } from &quot;@fastify/type-provider-zod&quot;;
+
+server.withTypeProvider&lt;ZodTypeProvider&gt;().get(&quot;/exemplo&quot;, {
+  schema: { querystring: z.object({ search: z.string() }) },
+}, function (request, reply) {
+  return reply.send({ search: request.query.search });
+});
+</code></pre>
+<p>Esse trecho é um exemplo isolado. O type provider vale no escopo onde é aplicado. Na CRUD API, <code>UserRoutes</code> usa <code>FastifyPluginAsyncZod</code>, o tipo de plugin documentado pelo provedor. Os handlers declarados em separado recebem a anotação explícita com o tipo derivado do schema.</p>
+<h3>2. Gere o OpenAPI e abra o Scalar</h3>
+<p>Registre <code>@fastify/swagger</code> em modo OpenAPI 3.1 <strong>antes</strong> das rotas. <code>jsonSchemaTransform</code> converte os schemas Zod em JSON Schema. <code>jsonSchemaTransformObject</code> leva os schemas registrados para <code>components.schemas</code>. O <code>UserSchema</code> tem <code>.meta({ id: "User", ... })</code> para que as respostas apontem para o componente <code>User</code> com <code>$ref</code>.</p>
+<p>O Scalar é um módulo ESM. A documentação mostra o uso de <code>import()</code> e aceita o <code>import</code> no topo de projetos ESM, como o nosso. O trecho abaixo registra o plugin no prefixo escolhido para a CRUD API.</p>
+<pre><code class="language-ts">import scalar from &quot;@scalar/fastify-api-reference&quot;;
+
+await server.register(scalar, {
+  routePrefix: &quot;/docs&quot;,
+  configuration: { title: apiTitle, theme: &quot;purple&quot;, layout: &quot;modern&quot; },
+});
+</code></pre>
+<p>O Scalar detecta o Swagger registrado no servidor e serve a interface em <code>/docs</code> e os documentos em <code>/docs/openapi.json</code> e <code>/docs/openapi.yaml</code>. No JSON, abra <code>paths["/users"].post</code> e localize <code>requestBody</code> e a resposta <code>201</code>. Os exemplos do e-mail e do perfil vêm de <code>.meta({ examples: [...] })</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Campo no <code>schema</code> da rota</th>
+<th>O que descreve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tags</code>, <code>summary</code> e <code>description</code></td>
+<td>Grupo, título e descrição da operação.</td>
+</tr>
+<tr>
+<td><code>operationId</code></td>
+<td>Identificador único da operação no documento.</td>
+</tr>
+<tr>
+<td><code>body</code>, <code>params</code>, <code>querystring</code> e <code>headers</code></td>
+<td>Dados de entrada por parte da requisição.</td>
+</tr>
+<tr>
+<td><code>response</code></td>
+<td>Formato de resposta por status HTTP.</td>
+</tr>
+<tr>
+<td><code>security</code>, <code>deprecated</code> e <code>hide</code></td>
+<td>Requisitos de autenticação, indicação de descontinuação e controle de visibilidade, respectivamente.</td>
+</tr>
+</tbody>
+</table>
+<h3>3. Compare o cadastro válido com o inválido</h3>
+<pre><code class="language-bash">curl -i -X POST http://localhost:3333/users \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;name&quot;:&quot;Marcos Rodrigues&quot;,&quot;email&quot;:&quot;marcos@example.com&quot;,&quot;role&quot;:&quot;CLIENT&quot;}'
+
+curl -i -X POST http://localhost:3333/users \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;name&quot;:&quot;Marcos Rodrigues&quot;,&quot;email&quot;:&quot;marcos&quot;,&quot;role&quot;:&quot;CLIENT&quot;}'
+</code></pre>
+<p>O primeiro pedido responde <code>201</code> com um UUID novo. O segundo responde <code>400</code> com o problema no e-mail.</p>
+<pre><code class="language-json">{
+  &quot;status&quot;: 400,
+  &quot;code&quot;: &quot;INVALID_PAYLOAD&quot;,
+  &quot;cause&quot;: [
+    { &quot;path&quot;: &quot;/email&quot;, &quot;message&quot;: &quot;Informe um e-mail válido.&quot; }
+  ]
+}
+</code></pre>
+<p>No <code>setErrorHandler</code>, <code>hasZodFastifySchemaValidationErrors</code> identifica as falhas de entrada. O contexto corresponde à parte da requisição que falhou. Por exemplo, um UUID inválido retorna <code>INVALID_PARAMETER</code>. O predicado <code>isResponseSerializationError</code> identifica uma resposta incompatível com o schema. Nesse caso o servidor registra o erro internamente e devolve <code>500</code>.</p>
+<h3>4. Use o ID gerado para completar o CRUD</h3>
+<p>Substitua <code>&lt;id&gt;</code> pelo UUID devolvido no cadastro.</p>
+<table>
+<thead>
+<tr>
+<th>Operação</th>
+<th>Resultado esperado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /users</code></td>
+<td><code>200</code> e a lista de usuários.</td>
+</tr>
+<tr>
+<td><code>GET /users/&lt;id&gt;</code></td>
+<td><code>200</code> e o usuário encontrado.</td>
+</tr>
+<tr>
+<td><code>PATCH /users/&lt;id&gt;</code> com <code>{"role":"MANAGER"}</code></td>
+<td><code>200</code> com o novo perfil e os demais campos preservados.</td>
+</tr>
+<tr>
+<td><code>DELETE /users/&lt;id&gt;</code></td>
+<td><code>204</code> e corpo vazio.</td>
+</tr>
+<tr>
+<td><code>GET /users/&lt;id&gt;</code> depois da remoção</td>
+<td><code>404 NOT_FOUND</code>.</td>
+</tr>
+<tr>
+<td><code>GET /users/id-invalido</code></td>
+<td><code>400 INVALID_PARAMETER</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Os usuários ficam em memória e a lista recomeça vazia quando o servidor reinicia.</p>
+<h3>5. Exercício de extensão</h3>
+<p>Adicione <code>querystring</code> ao <code>GET /users</code> para receber <code>page</code> e <code>perPage</code>. Comece com <code>z.coerce.number().int().positive().default(1)</code> para <code>page</code> e limite <code>perPage</code> a 100. Confira se <code>?page=2</code> chega ao handler como número, se <code>?page=0</code> devolve <code>400</code> e se o Scalar exibe os dois parâmetros. Inclua o schema de erro <code>400</code> na rota ao fazer essa alteração.</p>
+</details>
+<footer><nav aria-label="Aulas e formatos">
+  <a href="../001-configurando-primeiro-servidor/lesson.html">Aula 1</a> <a href="../002-criando-primeiras-rotas/lesson.html">Aula 2</a>
+  <a href="../../aulas/003-contrato-http-da-crud-api.md">Versão Markdown</a>
+</nav></footer>
+</main>
+<script>
+document.querySelectorAll(".choices button").forEach((button) => {
+  button.addEventListener("click", () => {
+    const question = button.closest("fieldset");
+    question.querySelectorAll("button").forEach((option) => {
+      option.removeAttribute("data-state");
+      option.setAttribute("aria-pressed", "false");
+    });
+    const correct = button.dataset.correct === "true";
+    button.dataset.state = correct ? "right" : "wrong";
+    button.setAttribute("aria-pressed", "true");
+    const reasoning = question.querySelector(".print-answer").textContent;
+    question.querySelector(".feedback").textContent =
+      (correct ? "Correto. " : "Incorreto. ") + reasoning;
+  });
+});
+</script>
+</body>
+</html>

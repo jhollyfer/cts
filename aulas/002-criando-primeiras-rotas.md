@@ -1,6 +1,137 @@
-# Criando as primeiras rotas
+# Aula 2 · Rotas e validação de dados com Zod
 
-## 1. Criar o arquivo de rotas
+Use as primeiras rotas para criar, consultar, atualizar e remover usuários e decida o que a API deve aceitar em cada pedido.
+
+## Mapa da requisição
+
+`Cliente` → `POST /users` → `Handler` → `Validação com safeParse` → `Lista em memória`
+
+## 1. Alguém quer cadastrar Marcos
+
+O cliente envia `name`, `email` e `role` para `POST /users`. O servidor gera um UUID e guarda o registro em uma lista. O mesmo ID serve para consultar o cadastro, mudar o perfil ou remover o usuário.
+
+## 2. Um JSON válido pode carregar dados inválidos
+
+Veja o que chegaria ao handler se Marcos preenchesse mal o e-mail:
+
+```json
+{"name":"Marcos","email":"sem-arroba","role":"CLIENT"}
+```
+
+O JSON está bem formado. Se você inserir o objeto na lista assim que ele chegar, a próxima consulta devolve um usuário com um e-mail inválido.
+
+## 3. A entrada precisa ser conferida na chegada
+
+As anotações TypeScript ajudam durante a edição e a checagem de tipos. O cliente envia dados por HTTP, e eles podem vir de um formulário, de outro programa ou de um `curl`. A API precisa conferir o valor recebido antes de gerar um ID e salvar o usuário.
+
+## 4. Essa regra se chama schema de validação
+
+O **schema** declara o formato aceito. Na aula 2, o handler chama `safeParse` para saber se os dados atendem ao schema e decide entre continuar com `data` ou responder com os problemas de `error.issues`.
+
+## 5. Valide primeiro e só então escreva na lista
+
+O cadastro usa um objeto com os três campos aceitos. A checagem acontece antes de `randomUUID()` e `users.push(...)`:
+
+```ts
+const CreateUserPayloadSchema = z.object({
+  name: z.string(),
+  email: z.email(),
+  role: z.enum(["CLIENT", "OWNER", "MANAGER"]),
+});
+
+const payload = CreateUserPayloadSchema.safeParse(request.body);
+if (!payload.success) {
+  return response.status(400).send({
+    status: 400,
+    code: "INVALID_PAYLOAD",
+    cause: payload.error.issues,
+  });
+}
+
+const created = { ...payload.data, id: randomUUID() };
+users.push(created);
+return response.status(201).send(created);
+```
+
+| Método e caminho | O que conferir | Resultado esperado |
+| --- | --- | --- |
+| `POST /users` | Nome, e-mail e perfil no corpo | `201` e o usuário criado |
+| `GET /users` | Nenhum dado obrigatório | `200` e a lista |
+| `GET /users/:id` | ID no caminho | `200` ou `404` |
+| `PATCH /users/:id` | ID no caminho e campos opcionais no corpo | `200` ou `404` |
+| `DELETE /users/:id` | ID no caminho | `204` sem corpo ou `404` |
+
+Use o ID devolvido no `POST` para testar as três rotas que recebem `:id`. Os registros duram até o servidor reiniciar.
+
+## Termos
+
+| Termo | O que é |
+| --- | --- |
+| Corpo da requisição | Parte do pedido que carrega dados, como o JSON de cadastro. |
+| Parâmetro de caminho | Valor extraído de um trecho da URL, como `:id`. |
+| Schema | Definição do formato e das regras que um dado precisa atender. Evite “tipo TypeScript” quando falar da checagem em execução. |
+| `safeParse` | Método do Zod que devolve sucesso com dados validados ou falha com os problemas. |
+| CRUD | Conjunto de operações de criar, consultar, atualizar e remover. |
+| UUID | Identificador gerado para localizar um registro nas rotas de consulta e alteração. |
+
+## Confira se você entendeu
+
+**1. Uma requisição de cadastro vem com role igual a ADMIN. Em que ponto ela para?**
+
+- Na geração do UUID.
+- Na validação com safeParse.
+- Na consulta da lista.
+
+<details>
+<summary>Ver resposta</summary>
+
+O schema aceita CLIENT, OWNER ou MANAGER. O handler responde 400 antes de guardar o registro.
+
+</details>
+
+**2. Você quer mudar só o perfil de Marcos. Qual pedido preserva nome e e-mail?**
+
+- PATCH /users/&lt;id&gt; com {"role":"MANAGER"}.
+- POST /users com {"role":"MANAGER"}.
+- GET /users/&lt;id&gt;.
+
+<details>
+<summary>Ver resposta</summary>
+
+O PATCH usa o ID do usuário e aceita enviar só os campos que devem ser atualizados.
+
+</details>
+
+**3. A API respondeu 204 depois da exclusão. Onde está o JSON do usuário removido?**
+
+- No corpo da resposta.
+- Dentro de cause.
+- A resposta vem com corpo vazio.
+
+<details>
+<summary>Ver resposta</summary>
+
+204 significa que a operação foi concluída e a resposta não carrega conteúdo.
+
+</details>
+
+## Fontes
+
+- Próxima leitura. [Zod · Basic usage](https://zod.dev/basics)
+- [Fastify · Routes](https://fastify.dev/docs/latest/Reference/Routes/)
+
+## Laboratório da aula 2
+
+O laboratório acompanha o código e as respostas que você tinha ao final da aula 2. A aula 3 muda o ponto onde a validação roda e o formato dos erros. [Veja a implementação original no GitHub](https://github.com/jhollyfer/cts/tree/9956f7fe9e4e5023d563965386b931564cc0c91d).
+
+Para testar as rotas já montadas, use a branch `completo` e rode:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm exec tsx server.ts
+```
+
+### 1. Criar o arquivo de rotas
 
 ```bash
 # cria o arquivo routes.ts, onde vão ficar as rotas da aplicação
@@ -9,7 +140,7 @@
 touch routes.ts
 ```
 
-## 2. Instalar o Zod
+### 2. Instalar o Zod
 
 ```bash
 # instala o Zod, biblioteca de validação de dados
@@ -19,7 +150,7 @@ touch routes.ts
 pnpm install zod
 ```
 
-## 3. Ajustar o tsconfig.json
+### 3. Ajustar o tsconfig.json
 
 O `tsconfig.json` gerado pelo `tsc --init` vem com opções bem rígidas e exige extensão `.js` nos imports. Substitua o conteúdo dele por uma configuração mínima:
 
@@ -53,7 +184,7 @@ O que cada opção faz:
 - `esModuleInterop`: facilita importar bibliotecas feitas no formato antigo (CommonJS).
 - `skipLibCheck`: não checa os tipos dentro do `node_modules`, o que deixa a checagem mais rápida.
 
-## 4. Imports, tipos e "banco de dados"
+### 4. Imports, tipos e "banco de dados"
 
 Início do `routes.ts`:
 
@@ -84,7 +215,7 @@ type Response = FastifyReply;
 let users: User[] = [];
 ```
 
-## 5. Criar usuário (POST /users)
+### 5. Criar usuário (POST /users)
 
 ```ts
 // regras de validação do corpo da requisição de criação
@@ -122,7 +253,7 @@ async function CreateUserHandler(request: Request, response: Response) {
 }
 ```
 
-## 6. Listar usuários (GET /users)
+### 6. Listar usuários (GET /users)
 
 ```ts
 async function FindManyUserHandler(request: Request, response: Response) {
@@ -131,7 +262,7 @@ async function FindManyUserHandler(request: Request, response: Response) {
 }
 ```
 
-## 7. Buscar usuário por id (GET /users/:id)
+### 7. Buscar usuário por id (GET /users/:id)
 
 ```ts
 // regras de validação dos parâmetros da URL (o :id)
@@ -166,7 +297,7 @@ async function FindUserByIdHandler(request: Request, response: Response) {
 }
 ```
 
-## 8. Atualizar usuário (PATCH /users/:id)
+### 8. Atualizar usuário (PATCH /users/:id)
 
 ```ts
 // mesmas regras do create, mas todos os campos são opcionais
@@ -232,7 +363,7 @@ async function UpdateUserHandler(request: Request, response: Response) {
 }
 ```
 
-## 9. Deletar usuário (DELETE /users/:id)
+### 9. Deletar usuário (DELETE /users/:id)
 
 ```ts
 async function DeleteUserHandler(request: Request, response: Response) {
@@ -262,7 +393,7 @@ async function DeleteUserHandler(request: Request, response: Response) {
 }
 ```
 
-## 10. Agrupar as rotas
+### 10. Agrupar as rotas
 
 ```ts
 // função que registra todas as rotas de usuário no servidor
@@ -276,7 +407,7 @@ export async function UserRoutes(route: FastifyInstance) {
 }
 ```
 
-## 11. Registrar as rotas no server.ts
+### 11. Registrar as rotas no server.ts
 
 No `server.ts`, importe as rotas e registre **antes** do `server.listen(...)`:
 
@@ -288,7 +419,7 @@ import { UserRoutes } from "./routes";
 server.register(UserRoutes);
 ```
 
-## 12. Testar: criar usuário
+### 12. Testar: criar usuário
 
 ```bash
 curl -X POST http://localhost:3333/users \
@@ -346,7 +477,7 @@ curl -X POST http://localhost:3333/users \
 
 Cada item do `cause` é um campo com problema: o `path` diz qual campo e o `message` diz o motivo. O `role` sai com a mensagem padrão do Zod, em inglês, porque não tem `error` personalizado no schema.
 
-## 13. Testar: atualizar usuário
+### 13. Testar: atualizar usuário
 
 Use o `id` retornado na criação:
 
@@ -412,7 +543,7 @@ curl -X PATCH http://localhost:3333/users/id-que-nao-existe \
 }
 ```
 
-## 14. routes.ts completo
+### 14. routes.ts completo
 
 ```ts
 // importa só os tipos do Fastify (não precisa importar a função fastify aqui)
@@ -609,7 +740,7 @@ export async function UserRoutes(route: FastifyInstance) {
 }
 ```
 
-## 15. server.ts completo
+### 15. server.ts completo
 
 ```ts
 // importa a função que cria a instância do Fastify
@@ -654,3 +785,5 @@ server.register(UserRoutes);
 // (as rotas precisam ser registradas antes dessa linha)
 server.listen(options, handler);
 ```
+
+[Versão HTML](../lessons/002-criando-primeiras-rotas/lesson.html) · [Aula 1](001-configurando-primeiro-servidor.md) · [Aula 3](003-contrato-http-da-crud-api.md)
