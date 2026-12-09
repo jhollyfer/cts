@@ -12,14 +12,14 @@ O laboratório acompanha o código e as respostas que você tinha ao final da au
 
 Para testar as rotas já montadas, use a branch `completo` e rode:
 
-```bash
+```console
 pnpm install --frozen-lockfile
 tsx server.ts
 ```
 
 ## 1. Criar o arquivo de rotas
 
-```bash
+```console
 # cria o arquivo routes.ts, onde vão ficar as rotas da aplicação
 # separar as rotas do server.ts deixa o projeto mais organizado:
 # o server.ts só sobe o servidor e o routes.ts cuida das rotas
@@ -28,7 +28,7 @@ touch routes.ts
 
 ## 2. Instalar o Zod
 
-```bash
+```console
 # instala o Zod, biblioteca de validação de dados
 # usado para validar o que chega nas rotas (body, params, query)
 # e garantir que os dados têm o formato e o tipo certos
@@ -307,7 +307,7 @@ server.register(UserRoutes);
 
 ## 12. Testar: criar usuário
 
-```bash
+```console
 curl -X POST http://localhost:3333/users \
   -H "Content-Type: application/json" \
   -d '{"name": "Maria", "email": "maria@email.com", "role": "CLIENT"}'
@@ -328,7 +328,7 @@ O `id` é gerado na hora, então cada usuário criado recebe um diferente.
 
 Erro: body vazio (status `400`):
 
-```bash
+```console
 curl -X POST http://localhost:3333/users \
   -H "Content-Type: application/json" \
   -d '{}'
@@ -367,7 +367,7 @@ Cada item do `cause` é um campo com problema: o `path` diz qual campo e o `mess
 
 Use o `id` retornado na criação:
 
-```bash
+```console
 curl -X PATCH http://localhost:3333/users/e7f20e26-9211-497b-ab45-894e302e8019 \
   -H "Content-Type: application/json" \
   -d '{"name": "Maria Souza", "role": "MANAGER"}'
@@ -388,7 +388,7 @@ Só o `name` e o `role` mudaram. O `email` continua o mesmo porque não foi envi
 
 Erro: e-mail inválido (status `400`):
 
-```bash
+```console
 curl -X PATCH http://localhost:3333/users/e7f20e26-9211-497b-ab45-894e302e8019 \
   -H "Content-Type: application/json" \
   -d '{"email": "maria"}'
@@ -415,7 +415,7 @@ O `pattern` é a regex que o Zod usa para validar e-mail.
 
 Erro: usuário não existe (status `404`):
 
-```bash
+```console
 curl -X PATCH http://localhost:3333/users/b4a1000a-5a10-4633-8a00-7d5821abaca7 \
   -H "Content-Type: application/json" \
   -d '{"name": "Maria"}'

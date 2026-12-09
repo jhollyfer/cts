@@ -56,6 +56,13 @@ code, pre, .number { font-family: var(--mono); font-variant-numeric: tabular-num
 code { font-size: .9em; overflow-wrap: anywhere; background: var(--subtle); padding: .12em .22em; border-radius: 4px }
 pre { background: #0f161e; color: #d9dfe5; border: 1px solid #0f161e; border-radius: 4px; padding: 15px; overflow-x: auto; line-height: 1.5 }
 pre code { background: none; padding: 0 }
+pre .syntax-comment { color: #a3afbd; font-style: italic }
+pre .syntax-command { color: #85d8ff; font-weight: 600 }
+pre .syntax-option, pre .syntax-keyword { color: #d4bcff }
+pre .syntax-string { color: #ffd096 }
+pre .syntax-number, pre .syntax-variable, pre code.language-text { color: #a8e8be }
+pre .syntax-key, pre .syntax-function { color: #85d8ff }
+pre .syntax-operator { color: #f5adcb }
 table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: .94rem }
 th, td { text-align: left; vertical-align: top; border: 1px solid var(--line); padding: 8px 10px; overflow-wrap: anywhere }
 th { background: var(--subtle); color: var(--ink); font-weight: 600 }
@@ -147,17 +154,17 @@ pre:focus-visible { outline-offset: 2px }
 
 </section>
 <section class="step"><h2 class="section-title">1. Instalar as dependências</h2><p>No projeto da aula 2, instale o provedor Zod, o gerador OpenAPI e a interface do Scalar.</p>
-<pre><code class="language-bash">pnpm add zod@4 @fastify/type-provider-zod @fastify/swagger @scalar/fastify-api-reference
-pnpm add -D openapi-types
+<pre><code class="language-console"><span class="syntax-command">pnpm</span> add zod@4 @fastify/type-provider-zod @fastify/swagger @scalar/fastify-api-reference
+<span class="syntax-command">pnpm</span> add <span class="syntax-option">-D</span> openapi-types
 </code></pre>
 <p>Para rodar a versão já montada, use a <a href="https://github.com/jhollyfer/cts/tree/aula-3">branch <code>aula-3</code></a>. Se ela estiver selecionada, basta instalar pelo lockfile.</p>
-<pre><code class="language-bash">pnpm install --frozen-lockfile
+<pre><code class="language-console"><span class="syntax-command">pnpm</span> install <span class="syntax-option">--frozen-lockfile</span>
 </code></pre></section>
 <section class="step"><h2 class="section-title">2. Configurar os compiladores em server.ts</h2><p>Depois de criar o servidor, passe os dois compiladores do provedor ao Fastify.</p>
-<pre><code class="language-ts">import fastify from &quot;fastify&quot;;
-import { serializerCompiler, validatorCompiler } from &quot;@fastify/type-provider-zod&quot;;
+<pre><code class="language-ts"><span class="syntax-keyword">import</span> fastify <span class="syntax-keyword">from</span> <span class="syntax-string">"fastify"</span>;
+<span class="syntax-keyword">import</span> { serializerCompiler, validatorCompiler } <span class="syntax-keyword">from</span> <span class="syntax-string">"@fastify/type-provider-zod"</span>;
 
-const server = fastify();
+<span class="syntax-keyword">const</span> server <span class="syntax-operator">=</span> fastify();
 
 server.setValidatorCompiler(validatorCompiler);
 server.setSerializerCompiler(serializerCompiler);
@@ -168,68 +175,68 @@ server.setSerializerCompiler(serializerCompiler);
 <li><code>withTypeProvider&lt;ZodTypeProvider&gt;()</code> habilita a inferência do TypeScript no escopo em que foi aplicado. Em <code>UserRoutes</code>, o tipo <code>FastifyPluginAsyncZod</code> já aplica o provedor ao plugin.</li>
 </ul>
 <p>A documentação do Fastify mostra <code>withTypeProvider</code> com o handler escrito na própria rota. Nesse caso, <code>request.query.search</code> é inferido a partir de <code>z.string()</code>. Este é um exemplo isolado do recurso.</p>
-<pre><code class="language-ts">import type { ZodTypeProvider } from &quot;@fastify/type-provider-zod&quot;;
-import { z } from &quot;zod/v4&quot;;
+<pre><code class="language-ts"><span class="syntax-keyword">import</span> <span class="syntax-keyword">type</span> { ZodTypeProvider } <span class="syntax-keyword">from</span> <span class="syntax-string">"@fastify/type-provider-zod"</span>;
+<span class="syntax-keyword">import</span> { z } <span class="syntax-keyword">from</span> <span class="syntax-string">"zod/v4"</span>;
 
-server.withTypeProvider&lt;ZodTypeProvider&gt;().get(&quot;/exemplo&quot;, {
-  schema: { querystring: z.object({ search: z.string() }) },
-}, function (request, reply) {
-  return reply.send({ search: request.query.search });
+server.withTypeProvider<span class="syntax-operator">&lt;</span>ZodTypeProvider<span class="syntax-operator">&gt;</span>().get(<span class="syntax-string">"/exemplo"</span>, {
+  schema<span class="syntax-operator">:</span> { querystring<span class="syntax-operator">:</span> <span class="syntax-keyword">z.object</span>({ search<span class="syntax-operator">:</span> <span class="syntax-keyword">z.string</span>() }) },
+}, <span class="syntax-keyword">function</span> (request, reply) {
+  <span class="syntax-keyword">return</span> reply.send({ search<span class="syntax-operator">:</span> <span class="syntax-keyword">request.query.search</span> });
 });
 </code></pre></section>
 <section class="step"><h2 class="section-title">3. Configurar o OpenAPI</h2><p>Registre <code>@fastify/swagger</code> antes das rotas que devem aparecer no documento.</p>
-<pre><code class="language-ts">import swagger from &quot;@fastify/swagger&quot;;
-import { jsonSchemaTransform, jsonSchemaTransformObject } from &quot;@fastify/type-provider-zod&quot;;
+<pre><code class="language-ts"><span class="syntax-keyword">import</span> swagger <span class="syntax-keyword">from</span> <span class="syntax-string">"@fastify/swagger"</span>;
+<span class="syntax-keyword">import</span> { jsonSchemaTransform, jsonSchemaTransformObject } <span class="syntax-keyword">from</span> <span class="syntax-string">"@fastify/type-provider-zod"</span>;
 
-const apiTitle = &quot;CRUD API&quot;;
+<span class="syntax-keyword">const</span> apiTitle <span class="syntax-operator">=</span> <span class="syntax-string">"CRUD API"</span>;
 
-await server.register(swagger, {
-  openapi: {
-    openapi: &quot;3.1.0&quot;,
-    info: {
-      title: apiTitle,
-      description: &quot;API do curso para operações de cadastro. O recurso desta aula é usuários.&quot;,
-      version: &quot;1.0.0&quot;,
+<span class="syntax-keyword">await</span> server.register(swagger, {
+  openapi<span class="syntax-operator">:</span> {
+    openapi<span class="syntax-operator">:</span> <span class="syntax-string">"3.1.0"</span>,
+    info<span class="syntax-operator">:</span> {
+      title<span class="syntax-operator">:</span> <span class="syntax-keyword">apiTitle</span>,
+      description<span class="syntax-operator">:</span> <span class="syntax-string">"API do curso para operações de cadastro. O recurso desta aula é usuários."</span>,
+      version<span class="syntax-operator">:</span> <span class="syntax-string">"1.0.0"</span>,
     },
-    servers: [{ url: &quot;/&quot; }],
-    tags: [{ name: &quot;Users&quot;, description: &quot;Gerenciamento de usuários&quot; }],
+    servers<span class="syntax-operator">:</span> [{ url<span class="syntax-operator">:</span> <span class="syntax-string">"/"</span> }],
+    tags<span class="syntax-operator">:</span> [{ name<span class="syntax-operator">:</span> <span class="syntax-string">"Users"</span>, description<span class="syntax-operator">:</span> <span class="syntax-string">"Gerenciamento de usuários"</span> }],
   },
-  transform: jsonSchemaTransform,
-  transformObject: jsonSchemaTransformObject,
+  transform<span class="syntax-operator">:</span> <span class="syntax-keyword">jsonSchemaTransform</span>,
+  transformObject<span class="syntax-operator">:</span> <span class="syntax-keyword">jsonSchemaTransformObject</span>,
 });
 </code></pre>
 <p><code>jsonSchemaTransform</code> converte os schemas Zod das rotas. <code>jsonSchemaTransformObject</code> inclui os schemas registrados por ID no documento final. Quando um schema vira componente, as operações podem apontar para ele com <code>$ref</code>.</p></section>
 <section class="step"><h2 class="section-title">4. Registrar o Scalar</h2><p>Use o <code>import</code> no topo de <code>server.ts</code>, pois o projeto usa módulos ESM. Registre o Scalar depois do Swagger para que ele encontre a especificação gerada.</p>
-<pre><code class="language-ts">import scalar from &quot;@scalar/fastify-api-reference&quot;;
+<pre><code class="language-ts"><span class="syntax-keyword">import</span> scalar <span class="syntax-keyword">from</span> <span class="syntax-string">"@scalar/fastify-api-reference"</span>;
 
-await server.register(scalar, {
-  routePrefix: &quot;/docs&quot;,
-  configuration: {
-    title: apiTitle,
-    theme: &quot;purple&quot;,
-    layout: &quot;modern&quot;,
+<span class="syntax-keyword">await</span> server.register(scalar, {
+  routePrefix<span class="syntax-operator">:</span> <span class="syntax-string">"/docs"</span>,
+  configuration<span class="syntax-operator">:</span> {
+    title<span class="syntax-operator">:</span> <span class="syntax-keyword">apiTitle</span>,
+    theme<span class="syntax-operator">:</span> <span class="syntax-string">"purple"</span>,
+    layout<span class="syntax-operator">:</span> <span class="syntax-string">"modern"</span>,
   },
 });
 </code></pre>
 <p>Com a API rodando, abra a <a href="http://localhost:3333/docs">interface Scalar</a>, o <a href="http://localhost:3333/docs/openapi.json">OpenAPI em JSON</a> ou o <a href="http://localhost:3333/docs/openapi.yaml">OpenAPI em YAML</a>.</p></section>
 <section class="step"><h2 class="section-title">5. Criar o schema de usuário em routes.ts</h2><p>Defina o usuário completo primeiro. Os schemas de entrada reutilizam os campos desse objeto.</p>
-<pre><code class="language-ts">import { z } from &quot;zod/v4&quot;;
+<pre><code class="language-ts"><span class="syntax-keyword">import</span> { z } <span class="syntax-keyword">from</span> <span class="syntax-string">"zod/v4"</span>;
 
-const UserSchema = z.object({
-  id: z.uuid().meta({ description: &quot;Identificador do usuário&quot; }),
-  name: z.string({ error: &quot;O campo nome é obrigatório.&quot; }).trim()
-    .min(1, { error: &quot;O nome não pode estar vazio.&quot; })
-    .meta({ description: &quot;Nome do usuário&quot;, examples: [&quot;Marcos Rodrigues&quot;] }),
-  email: z.email({ error: &quot;Informe um e-mail válido.&quot; })
-    .meta({ description: &quot;E-mail do usuário&quot;, examples: [&quot;marcos@example.com&quot;] }),
-  role: z.enum([&quot;CLIENT&quot;, &quot;OWNER&quot;, &quot;MANAGER&quot;])
-    .meta({ description: &quot;Perfil do usuário&quot;, examples: [&quot;CLIENT&quot;] }),
-}).meta({ id: &quot;User&quot;, description: &quot;Dados do usuário&quot; });
+<span class="syntax-keyword">const</span> UserSchema <span class="syntax-operator">=</span> z.object({
+  id<span class="syntax-operator">:</span> <span class="syntax-keyword">z.uuid</span>().meta({ description<span class="syntax-operator">:</span> <span class="syntax-string">"Identificador do usuário"</span> }),
+  name<span class="syntax-operator">:</span> <span class="syntax-keyword">z.string</span>({ error<span class="syntax-operator">:</span> <span class="syntax-string">"O campo nome é obrigatório."</span> }).trim()
+    .min(<span class="syntax-number">1</span>, { error<span class="syntax-operator">:</span> <span class="syntax-string">"O nome não pode estar vazio."</span> })
+    .meta({ description<span class="syntax-operator">:</span> <span class="syntax-string">"Nome do usuário"</span>, examples<span class="syntax-operator">:</span> [<span class="syntax-string">"Marcos Rodrigues"</span>] }),
+  email<span class="syntax-operator">:</span> <span class="syntax-keyword">z.email</span>({ error<span class="syntax-operator">:</span> <span class="syntax-string">"Informe um e-mail válido."</span> })
+    .meta({ description<span class="syntax-operator">:</span> <span class="syntax-string">"E-mail do usuário"</span>, examples<span class="syntax-operator">:</span> [<span class="syntax-string">"marcos@example.com"</span>] }),
+  role<span class="syntax-operator">:</span> <span class="syntax-keyword">z.enum</span>([<span class="syntax-string">"CLIENT"</span>, <span class="syntax-string">"OWNER"</span>, <span class="syntax-string">"MANAGER"</span>])
+    .meta({ description<span class="syntax-operator">:</span> <span class="syntax-string">"Perfil do usuário"</span>, examples<span class="syntax-operator">:</span> [<span class="syntax-string">"CLIENT"</span>] }),
+}).meta({ id<span class="syntax-operator">:</span> <span class="syntax-string">"User"</span>, description<span class="syntax-operator">:</span> <span class="syntax-string">"Dados do usuário"</span> });
 
-const CreateUserPayloadSchema = UserSchema.omit({ id: true });
-const UpdateUserPayloadSchema = CreateUserPayloadSchema.partial();
-const FindUserParamSchema = UserSchema.pick({ id: true });
-const FindManyUserResponseSchema = z.array(UserSchema).describe(&quot;Lista de usuários&quot;);
+<span class="syntax-keyword">const</span> CreateUserPayloadSchema <span class="syntax-operator">=</span> UserSchema.omit({ id<span class="syntax-operator">:</span> <span class="syntax-keyword">true</span> });
+<span class="syntax-keyword">const</span> UpdateUserPayloadSchema <span class="syntax-operator">=</span> CreateUserPayloadSchema.partial();
+<span class="syntax-keyword">const</span> FindUserParamSchema <span class="syntax-operator">=</span> UserSchema.pick({ id<span class="syntax-operator">:</span> <span class="syntax-keyword">true</span> });
+<span class="syntax-keyword">const</span> FindManyUserResponseSchema <span class="syntax-operator">=</span> z.array(UserSchema).describe(<span class="syntax-string">"Lista de usuários"</span>);
 </code></pre>
 <ul>
 <li><code>omit</code> deixa o ID fora do cadastro, pois o servidor o gera.</li>
@@ -238,40 +245,40 @@ const FindManyUserResponseSchema = z.array(UserSchema).describe(&quot;Lista de u
 <li><code>meta</code> guarda a descrição, os exemplos e o ID <code>User</code> que o OpenAPI usa no componente reutilizável.</li>
 </ul></section>
 <section class="step"><h2 class="section-title">6. Tipar os handlers separados</h2><p>Na aula 2, <code>FastifyRequest</code> sem o tipo do corpo deixava <code>request.body</code> como <code>unknown</code>. Para manter os handlers separados das rotas, derive o tipo com <code>z.infer</code> e passe-o ao request.</p>
-<pre><code class="language-ts">type User = z.infer&lt;typeof UserSchema&gt;;
-type CreateUserPayload = z.infer&lt;typeof CreateUserPayloadSchema&gt;;
-type UpdateUserPayload = z.infer&lt;typeof UpdateUserPayloadSchema&gt;;
-type FindUserParam = z.infer&lt;typeof FindUserParamSchema&gt;;
+<pre><code class="language-ts"><span class="syntax-keyword">type</span> User <span class="syntax-operator">=</span> z.infer<span class="syntax-operator">&lt;</span><span class="syntax-operator">typeof</span> UserSchema<span class="syntax-operator">&gt;</span>;
+<span class="syntax-keyword">type</span> CreateUserPayload <span class="syntax-operator">=</span> z.infer<span class="syntax-operator">&lt;</span><span class="syntax-operator">typeof</span> CreateUserPayloadSchema<span class="syntax-operator">&gt;</span>;
+<span class="syntax-keyword">type</span> UpdateUserPayload <span class="syntax-operator">=</span> z.infer<span class="syntax-operator">&lt;</span><span class="syntax-operator">typeof</span> UpdateUserPayloadSchema<span class="syntax-operator">&gt;</span>;
+<span class="syntax-keyword">type</span> FindUserParam <span class="syntax-operator">=</span> z.infer<span class="syntax-operator">&lt;</span><span class="syntax-operator">typeof</span> FindUserParamSchema<span class="syntax-operator">&gt;</span>;
 
-type Request&lt;T extends RouteGenericInterface = RouteGenericInterface&gt; = FastifyRequest&lt;T&gt;;
-type Response = FastifyReply;
+<span class="syntax-keyword">type</span> Request<span class="syntax-operator">&lt;</span>T <span class="syntax-keyword">extends</span> RouteGenericInterface <span class="syntax-operator">=</span> RouteGenericInterface<span class="syntax-operator">&gt;</span> <span class="syntax-operator">=</span> FastifyRequest<span class="syntax-operator">&lt;</span>T<span class="syntax-operator">&gt;</span>;
+<span class="syntax-keyword">type</span> Response <span class="syntax-operator">=</span> FastifyReply;
 
-let users: User[] = [];
+<span class="syntax-keyword">let</span> users<span class="syntax-operator">:</span> <span class="syntax-keyword">User</span>[] <span class="syntax-operator">=</span> [];
 
-async function CreateUserHandler(request: Request&lt;{ Body: CreateUserPayload }&gt;, response: Response) {
-  const created = { ...request.body, id: randomUUID() };
+<span class="syntax-keyword">async</span> <span class="syntax-keyword">function</span> CreateUserHandler(request<span class="syntax-operator">:</span> <span class="syntax-keyword">Request</span><span class="syntax-operator">&lt;</span>{ Body<span class="syntax-operator">:</span> <span class="syntax-keyword">CreateUserPayload</span> }<span class="syntax-operator">&gt;</span>, response<span class="syntax-operator">:</span> <span class="syntax-keyword">Response</span>) {
+  <span class="syntax-keyword">const</span> created <span class="syntax-operator">=</span> { ...request.body, id<span class="syntax-operator">:</span> <span class="syntax-keyword">randomUUID</span>() };
   users.push(created);
 
-  return response.status(201).send(created);
+  <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">201</span>).send(created);
 }
 </code></pre>
 <p>Com <code>CreateUserPayloadSchema</code> ligado à rota, o Fastify já validou o corpo quando chama <code>CreateUserHandler</code>. A busca e a remoção recebem <code>Params: FindUserParam</code>. A atualização recebe <code>Params: FindUserParam</code> e <code>Body: UpdateUserPayload</code>.</p></section>
 <section class="step"><h2 class="section-title">7. Registrar as cinco rotas com seus schemas</h2><p>No plugin <code>UserRoutes</code>, declare o contrato HTTP junto do método e do caminho. No cadastro, <code>body</code> descreve a entrada, <code>201</code> descreve o usuário criado e <code>400</code> descreve o erro de validação.</p>
-<pre><code class="language-ts">import type { FastifyPluginAsyncZod } from &quot;@fastify/type-provider-zod&quot;;
+<pre><code class="language-ts"><span class="syntax-keyword">import</span> <span class="syntax-keyword">type</span> { FastifyPluginAsyncZod } <span class="syntax-keyword">from</span> <span class="syntax-string">"@fastify/type-provider-zod"</span>;
 
-export const UserRoutes: FastifyPluginAsyncZod = async function (route) {
-  route.post(&quot;/users&quot;, {
-    schema: {
-      tags: [&quot;Users&quot;],
-      summary: &quot;Criar usuário&quot;,
-      description: &quot;Cadastra um usuário e gera seu ID.&quot;,
-      operationId: &quot;createUser&quot;,
-      body: CreateUserPayloadSchema,
-      response: { 201: UserSchema, 400: ValidationErrorSchema },
+<span class="syntax-keyword">export</span> <span class="syntax-keyword">const</span> UserRoutes<span class="syntax-operator">:</span> <span class="syntax-keyword">FastifyPluginAsyncZod</span> <span class="syntax-operator">=</span> <span class="syntax-keyword">async</span> <span class="syntax-keyword">function</span> (route) {
+  route.post(<span class="syntax-string">"/users"</span>, {
+    schema<span class="syntax-operator">:</span> {
+      tags<span class="syntax-operator">:</span> [<span class="syntax-string">"Users"</span>],
+      summary<span class="syntax-operator">:</span> <span class="syntax-string">"Criar usuário"</span>,
+      description<span class="syntax-operator">:</span> <span class="syntax-string">"Cadastra um usuário e gera seu ID."</span>,
+      operationId<span class="syntax-operator">:</span> <span class="syntax-string">"createUser"</span>,
+      body<span class="syntax-operator">:</span> <span class="syntax-keyword">CreateUserPayloadSchema</span>,
+      response<span class="syntax-operator">:</span> { 201<span class="syntax-operator">:</span> <span class="syntax-keyword">UserSchema</span>, 400<span class="syntax-operator">:</span> <span class="syntax-keyword">ValidationErrorSchema</span> },
     },
   }, CreateUserHandler);
 
-  // Registre as outras quatro rotas conforme o routes.ts completo.
+  <span class="syntax-comment">// Registre as outras quatro rotas conforme o routes.ts completo.</span>
 };
 </code></pre>
 <table>
@@ -318,308 +325,308 @@ export const UserRoutes: FastifyPluginAsyncZod = async function (route) {
 <li>Um UUID bem formado que não existe na lista passa pela validação. O handler devolve <code>404 NOT_FOUND</code> ao fazer a busca.</li>
 </ul></section>
 <section class="step"><h2 class="section-title">9. Rodar a API e testar o cadastro</h2><p>Com a implementação da aula 3, rode o servidor no terminal.</p>
-<pre><code class="language-bash">tsx server.ts
+<pre><code class="language-console"><span class="syntax-command">tsx</span> server.ts
 </code></pre>
 <p>Envie um cadastro válido.</p>
-<pre><code class="language-bash">curl -i -X POST http://localhost:3333/users \
-  -H 'Content-Type: application/json' \
-  -d '{&quot;name&quot;:&quot;Marcos Rodrigues&quot;,&quot;email&quot;:&quot;marcos@example.com&quot;,&quot;role&quot;:&quot;CLIENT&quot;}'
+<pre><code class="language-console"><span class="syntax-command">curl</span> <span class="syntax-option">-i</span> <span class="syntax-option">-X</span> POST http://localhost:3333/users <span class="syntax-string">\
+</span>  <span class="syntax-option">-H</span> <span class="syntax-string">'Content-Type: application/json'</span> <span class="syntax-string">\
+</span>  <span class="syntax-option">-d</span> <span class="syntax-string">'{"name":"Marcos Rodrigues","email":"marcos@example.com","role":"CLIENT"}'</span>
 </code></pre>
 <p>A API responde <code>201 Created</code> com o UUID gerado. Guarde o ID recebido para testar a busca, o <code>PATCH</code> e a remoção.</p>
 <p>Envie o mesmo cadastro com um e-mail inválido.</p>
-<pre><code class="language-bash">curl -i -X POST http://localhost:3333/users \
-  -H 'Content-Type: application/json' \
-  -d '{&quot;name&quot;:&quot;Marcos Rodrigues&quot;,&quot;email&quot;:&quot;marcos&quot;,&quot;role&quot;:&quot;CLIENT&quot;}'
+<pre><code class="language-console"><span class="syntax-command">curl</span> <span class="syntax-option">-i</span> <span class="syntax-option">-X</span> POST http://localhost:3333/users <span class="syntax-string">\
+</span>  <span class="syntax-option">-H</span> <span class="syntax-string">'Content-Type: application/json'</span> <span class="syntax-string">\
+</span>  <span class="syntax-option">-d</span> <span class="syntax-string">'{"name":"Marcos Rodrigues","email":"marcos","role":"CLIENT"}'</span>
 </code></pre>
 <p>A API responde <code>400 Bad Request</code> antes de chamar o handler.</p>
 <pre><code class="language-json">{
-  &quot;status&quot;: 400,
-  &quot;code&quot;: &quot;INVALID_PAYLOAD&quot;,
-  &quot;cause&quot;: [
-    { &quot;path&quot;: &quot;/email&quot;, &quot;message&quot;: &quot;Informe um e-mail válido.&quot; }
+  <span class="syntax-key">"status"</span>: <span class="syntax-number">400</span>,
+  <span class="syntax-key">"code"</span>: <span class="syntax-string">"INVALID_PAYLOAD"</span>,
+  <span class="syntax-key">"cause"</span>: [
+    { <span class="syntax-key">"path"</span>: <span class="syntax-string">"/email"</span>, <span class="syntax-key">"message"</span>: <span class="syntax-string">"Informe um e-mail válido."</span> }
   ]
 }
 </code></pre></section>
 <section class="step"><h2 class="section-title">10. Testar as outras rotas e conferir o Scalar</h2><p>Substitua o valor de <code>USER_ID</code> pelo ID que recebeu no <code>POST</code>.</p>
-<pre><code class="language-bash">USER_ID='cole-o-uuid-aqui'
+<pre><code class="language-console"><span class="syntax-variable">USER_ID</span><span class="syntax-operator">=</span><span class="syntax-string">'cole-o-uuid-aqui'</span>
 
-curl -i http://localhost:3333/users
-curl -i &quot;http://localhost:3333/users/$USER_ID&quot;
-curl -i -X PATCH &quot;http://localhost:3333/users/$USER_ID&quot; \
-  -H 'Content-Type: application/json' \
-  -d '{&quot;role&quot;:&quot;MANAGER&quot;}'
-curl -i -X DELETE &quot;http://localhost:3333/users/$USER_ID&quot;
-curl -i &quot;http://localhost:3333/users/$USER_ID&quot;
-curl -i http://localhost:3333/users/id-invalido
+<span class="syntax-command">curl</span> <span class="syntax-option">-i</span> http://localhost:3333/users
+<span class="syntax-command">curl</span> <span class="syntax-option">-i</span> <span class="syntax-string">"</span><span class="syntax-string">http://localhost:3333/users/</span><span class="syntax-variable">$USER_ID</span><span class="syntax-string">"</span>
+<span class="syntax-command">curl</span> <span class="syntax-option">-i</span> <span class="syntax-option">-X</span> PATCH <span class="syntax-string">"</span><span class="syntax-string">http://localhost:3333/users/</span><span class="syntax-variable">$USER_ID</span><span class="syntax-string">"</span> <span class="syntax-string">\
+</span>  <span class="syntax-option">-H</span> <span class="syntax-string">'Content-Type: application/json'</span> <span class="syntax-string">\
+</span>  <span class="syntax-option">-d</span> <span class="syntax-string">'{"role":"MANAGER"}'</span>
+<span class="syntax-command">curl</span> <span class="syntax-option">-i</span> <span class="syntax-option">-X</span> DELETE <span class="syntax-string">"</span><span class="syntax-string">http://localhost:3333/users/</span><span class="syntax-variable">$USER_ID</span><span class="syntax-string">"</span>
+<span class="syntax-command">curl</span> <span class="syntax-option">-i</span> <span class="syntax-string">"</span><span class="syntax-string">http://localhost:3333/users/</span><span class="syntax-variable">$USER_ID</span><span class="syntax-string">"</span>
+<span class="syntax-command">curl</span> <span class="syntax-option">-i</span> http://localhost:3333/users/id-invalido
 </code></pre>
 <p>A listagem e a busca devolvem <code>200</code>. O <code>PATCH</code> muda o perfil e preserva o nome e o e-mail. O <code>DELETE</code> devolve <code>204</code> com corpo vazio. A tentativa de buscar o usuário removido responde <code>404</code>, e o ID malformado responde <code>400 INVALID_PARAMETER</code>.</p>
 <p>No <a href="http://localhost:3333/docs">Scalar</a>, abra <code>POST /users</code> e compare o exemplo de cadastro com o schema. No <a href="http://localhost:3333/docs/openapi.json">OpenAPI JSON</a>, confira <code>paths["/users"].post</code>, o componente <code>User</code> e a referência usada pela resposta <code>201</code>. Os registros ficam em memória até o servidor reiniciar.</p></section>
 <section class="step"><h2 class="section-title">11. Exercício com querystring</h2><p>Adicione <code>querystring</code> ao <code>GET /users</code> para receber <code>page</code> e <code>perPage</code>. Comece com <code>z.coerce.number().int().positive().default(1)</code> para <code>page</code> e limite <code>perPage</code> a 100. Confira se <code>?page=2</code> chega ao handler como número, se <code>?page=0</code> devolve <code>400</code> e se o Scalar exibe os dois parâmetros. Inclua o schema de erro <code>400</code> na rota ao fazer essa alteração.</p></section>
-<section class="step"><h2 class="section-title">12. routes.ts completo</h2><pre><code class="language-ts">import { randomUUID } from &quot;node:crypto&quot;;
-import type { FastifyPluginAsyncZod } from &quot;@fastify/type-provider-zod&quot;;
-import type { FastifyReply, FastifyRequest, RouteGenericInterface } from &quot;fastify&quot;;
-import { z } from &quot;zod/v4&quot;;
+<section class="step"><h2 class="section-title">12. routes.ts completo</h2><pre><code class="language-ts"><span class="syntax-keyword">import</span> { randomUUID } <span class="syntax-keyword">from</span> <span class="syntax-string">"node:crypto"</span>;
+<span class="syntax-keyword">import</span> <span class="syntax-keyword">type</span> { FastifyPluginAsyncZod } <span class="syntax-keyword">from</span> <span class="syntax-string">"@fastify/type-provider-zod"</span>;
+<span class="syntax-keyword">import</span> <span class="syntax-keyword">type</span> { FastifyReply, FastifyRequest, RouteGenericInterface } <span class="syntax-keyword">from</span> <span class="syntax-string">"fastify"</span>;
+<span class="syntax-keyword">import</span> { z } <span class="syntax-keyword">from</span> <span class="syntax-string">"zod/v4"</span>;
 
-const UserSchema = z.object({
-  id: z.uuid().meta({ description: &quot;Identificador do usuário&quot; }),
-  name: z.string({ error: &quot;O campo nome é obrigatório.&quot; }).trim()
-    .min(1, { error: &quot;O nome não pode estar vazio.&quot; })
-    .meta({ description: &quot;Nome do usuário&quot;, examples: [&quot;Marcos Rodrigues&quot;] }),
-  email: z.email({ error: &quot;Informe um e-mail válido.&quot; })
-    .meta({ description: &quot;E-mail do usuário&quot;, examples: [&quot;marcos@example.com&quot;] }),
-  role: z.enum([&quot;CLIENT&quot;, &quot;OWNER&quot;, &quot;MANAGER&quot;])
-    .meta({ description: &quot;Perfil do usuário&quot;, examples: [&quot;CLIENT&quot;] }),
-}).meta({ id: &quot;User&quot;, description: &quot;Dados do usuário&quot; });
+<span class="syntax-keyword">const</span> UserSchema <span class="syntax-operator">=</span> z.object({
+  id<span class="syntax-operator">:</span> <span class="syntax-keyword">z.uuid</span>().meta({ description<span class="syntax-operator">:</span> <span class="syntax-string">"Identificador do usuário"</span> }),
+  name<span class="syntax-operator">:</span> <span class="syntax-keyword">z.string</span>({ error<span class="syntax-operator">:</span> <span class="syntax-string">"O campo nome é obrigatório."</span> }).trim()
+    .min(<span class="syntax-number">1</span>, { error<span class="syntax-operator">:</span> <span class="syntax-string">"O nome não pode estar vazio."</span> })
+    .meta({ description<span class="syntax-operator">:</span> <span class="syntax-string">"Nome do usuário"</span>, examples<span class="syntax-operator">:</span> [<span class="syntax-string">"Marcos Rodrigues"</span>] }),
+  email<span class="syntax-operator">:</span> <span class="syntax-keyword">z.email</span>({ error<span class="syntax-operator">:</span> <span class="syntax-string">"Informe um e-mail válido."</span> })
+    .meta({ description<span class="syntax-operator">:</span> <span class="syntax-string">"E-mail do usuário"</span>, examples<span class="syntax-operator">:</span> [<span class="syntax-string">"marcos@example.com"</span>] }),
+  role<span class="syntax-operator">:</span> <span class="syntax-keyword">z.enum</span>([<span class="syntax-string">"CLIENT"</span>, <span class="syntax-string">"OWNER"</span>, <span class="syntax-string">"MANAGER"</span>])
+    .meta({ description<span class="syntax-operator">:</span> <span class="syntax-string">"Perfil do usuário"</span>, examples<span class="syntax-operator">:</span> [<span class="syntax-string">"CLIENT"</span>] }),
+}).meta({ id<span class="syntax-operator">:</span> <span class="syntax-string">"User"</span>, description<span class="syntax-operator">:</span> <span class="syntax-string">"Dados do usuário"</span> });
 
-const CreateUserPayloadSchema = UserSchema.omit({ id: true });
-const UpdateUserPayloadSchema = CreateUserPayloadSchema.partial();
-const FindUserParamSchema = UserSchema.pick({ id: true });
-const FindManyUserResponseSchema = z.array(UserSchema).describe(&quot;Lista de usuários&quot;);
+<span class="syntax-keyword">const</span> CreateUserPayloadSchema <span class="syntax-operator">=</span> UserSchema.omit({ id<span class="syntax-operator">:</span> <span class="syntax-keyword">true</span> });
+<span class="syntax-keyword">const</span> UpdateUserPayloadSchema <span class="syntax-operator">=</span> CreateUserPayloadSchema.partial();
+<span class="syntax-keyword">const</span> FindUserParamSchema <span class="syntax-operator">=</span> UserSchema.pick({ id<span class="syntax-operator">:</span> <span class="syntax-keyword">true</span> });
+<span class="syntax-keyword">const</span> FindManyUserResponseSchema <span class="syntax-operator">=</span> z.array(UserSchema).describe(<span class="syntax-string">"Lista de usuários"</span>);
 
-const NotFoundErrorSchema = z.object({
-  status: z.literal(404),
-  code: z.literal(&quot;NOT_FOUND&quot;),
-  cause: z.string(),
-}).describe(&quot;Usuário não encontrado&quot;);
+<span class="syntax-keyword">const</span> NotFoundErrorSchema <span class="syntax-operator">=</span> z.object({
+  status<span class="syntax-operator">:</span> <span class="syntax-keyword">z.literal</span>(<span class="syntax-number">404</span>),
+  code<span class="syntax-operator">:</span> <span class="syntax-keyword">z.literal</span>(<span class="syntax-string">"NOT_FOUND"</span>),
+  cause<span class="syntax-operator">:</span> <span class="syntax-keyword">z.string</span>(),
+}).describe(<span class="syntax-string">"Usuário não encontrado"</span>);
 
-const ValidationErrorCodes = {
-  body: &quot;INVALID_PAYLOAD&quot;,
-  params: &quot;INVALID_PARAMETER&quot;,
-  querystring: &quot;INVALID_QUERY&quot;,
-  headers: &quot;INVALID_HEADERS&quot;,
-  fallback: &quot;VALIDATION_ERROR&quot;,
-} as const;
+<span class="syntax-keyword">const</span> ValidationErrorCodes <span class="syntax-operator">=</span> {
+  body<span class="syntax-operator">:</span> <span class="syntax-string">"INVALID_PAYLOAD"</span>,
+  params<span class="syntax-operator">:</span> <span class="syntax-string">"INVALID_PARAMETER"</span>,
+  querystring<span class="syntax-operator">:</span> <span class="syntax-string">"INVALID_QUERY"</span>,
+  headers<span class="syntax-operator">:</span> <span class="syntax-string">"INVALID_HEADERS"</span>,
+  fallback<span class="syntax-operator">:</span> <span class="syntax-string">"VALIDATION_ERROR"</span>,
+} <span class="syntax-keyword">as</span> <span class="syntax-keyword">const</span>;
 
-const ValidationErrorSchema = z.object({
-  status: z.literal(400),
-  code: z.enum(ValidationErrorCodes),
-  cause: z.array(z.object({
-    path: z.string(),
-    message: z.string(),
+<span class="syntax-keyword">const</span> ValidationErrorSchema <span class="syntax-operator">=</span> z.object({
+  status<span class="syntax-operator">:</span> <span class="syntax-keyword">z.literal</span>(<span class="syntax-number">400</span>),
+  code<span class="syntax-operator">:</span> <span class="syntax-keyword">z.enum</span>(ValidationErrorCodes),
+  cause<span class="syntax-operator">:</span> <span class="syntax-keyword">z.array</span>(z.object({
+    path<span class="syntax-operator">:</span> <span class="syntax-keyword">z.string</span>(),
+    message<span class="syntax-operator">:</span> <span class="syntax-keyword">z.string</span>(),
   })),
-}).describe(&quot;Requisição inválida&quot;);
+}).describe(<span class="syntax-string">"Requisição inválida"</span>);
 
-export { ValidationErrorCodes };
+<span class="syntax-keyword">export</span> { ValidationErrorCodes };
 
-type User = z.infer&lt;typeof UserSchema&gt;;
-type CreateUserPayload = z.infer&lt;typeof CreateUserPayloadSchema&gt;;
-type UpdateUserPayload = z.infer&lt;typeof UpdateUserPayloadSchema&gt;;
-type FindUserParam = z.infer&lt;typeof FindUserParamSchema&gt;;
+<span class="syntax-keyword">type</span> User <span class="syntax-operator">=</span> z.infer<span class="syntax-operator">&lt;</span><span class="syntax-operator">typeof</span> UserSchema<span class="syntax-operator">&gt;</span>;
+<span class="syntax-keyword">type</span> CreateUserPayload <span class="syntax-operator">=</span> z.infer<span class="syntax-operator">&lt;</span><span class="syntax-operator">typeof</span> CreateUserPayloadSchema<span class="syntax-operator">&gt;</span>;
+<span class="syntax-keyword">type</span> UpdateUserPayload <span class="syntax-operator">=</span> z.infer<span class="syntax-operator">&lt;</span><span class="syntax-operator">typeof</span> UpdateUserPayloadSchema<span class="syntax-operator">&gt;</span>;
+<span class="syntax-keyword">type</span> FindUserParam <span class="syntax-operator">=</span> z.infer<span class="syntax-operator">&lt;</span><span class="syntax-operator">typeof</span> FindUserParamSchema<span class="syntax-operator">&gt;</span>;
 
-type Request&lt;T extends RouteGenericInterface = RouteGenericInterface&gt; = FastifyRequest&lt;T&gt;;
-type Response = FastifyReply;
+<span class="syntax-keyword">type</span> Request<span class="syntax-operator">&lt;</span>T <span class="syntax-keyword">extends</span> RouteGenericInterface <span class="syntax-operator">=</span> RouteGenericInterface<span class="syntax-operator">&gt;</span> <span class="syntax-operator">=</span> FastifyRequest<span class="syntax-operator">&lt;</span>T<span class="syntax-operator">&gt;</span>;
+<span class="syntax-keyword">type</span> Response <span class="syntax-operator">=</span> FastifyReply;
 
-const userNotFound = {
-  status: 404,
-  code: &quot;NOT_FOUND&quot;,
-  cause: &quot;User not found&quot;,
-} satisfies z.infer&lt;typeof NotFoundErrorSchema&gt;;
+<span class="syntax-keyword">const</span> userNotFound <span class="syntax-operator">=</span> {
+  status<span class="syntax-operator">:</span> <span class="syntax-keyword">404</span>,
+  code<span class="syntax-operator">:</span> <span class="syntax-string">"NOT_FOUND"</span>,
+  cause<span class="syntax-operator">:</span> <span class="syntax-string">"User not found"</span>,
+} satisfies z.infer<span class="syntax-operator">&lt;</span><span class="syntax-operator">typeof</span> NotFoundErrorSchema<span class="syntax-operator">&gt;</span>;
 
-let users: User[] = [];
+<span class="syntax-keyword">let</span> users<span class="syntax-operator">:</span> <span class="syntax-keyword">User</span>[] <span class="syntax-operator">=</span> [];
 
-async function CreateUserHandler(request: Request&lt;{ Body: CreateUserPayload }&gt;, response: Response) {
-  const created = { ...request.body, id: randomUUID() };
+<span class="syntax-keyword">async</span> <span class="syntax-keyword">function</span> CreateUserHandler(request<span class="syntax-operator">:</span> <span class="syntax-keyword">Request</span><span class="syntax-operator">&lt;</span>{ Body<span class="syntax-operator">:</span> <span class="syntax-keyword">CreateUserPayload</span> }<span class="syntax-operator">&gt;</span>, response<span class="syntax-operator">:</span> <span class="syntax-keyword">Response</span>) {
+  <span class="syntax-keyword">const</span> created <span class="syntax-operator">=</span> { ...request.body, id<span class="syntax-operator">:</span> <span class="syntax-keyword">randomUUID</span>() };
   users.push(created);
 
-  return response.status(201).send(created);
+  <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">201</span>).send(created);
 }
 
-async function FindManyUserHandler(_request: Request, response: Response) {
-  return response.status(200).send(users);
+<span class="syntax-keyword">async</span> <span class="syntax-keyword">function</span> FindManyUserHandler(_request<span class="syntax-operator">:</span> <span class="syntax-keyword">Request</span>, response<span class="syntax-operator">:</span> <span class="syntax-keyword">Response</span>) {
+  <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">200</span>).send(users);
 }
 
-async function FindUserByIdHandler(request: Request&lt;{ Params: FindUserParam }&gt;, response: Response) {
-  const user = users.find((user) =&gt; user.id === request.params.id);
-  if (!user) return response.status(404).send(userNotFound);
+<span class="syntax-keyword">async</span> <span class="syntax-keyword">function</span> FindUserByIdHandler(request<span class="syntax-operator">:</span> <span class="syntax-keyword">Request</span><span class="syntax-operator">&lt;</span>{ Params<span class="syntax-operator">:</span> <span class="syntax-keyword">FindUserParam</span> }<span class="syntax-operator">&gt;</span>, response<span class="syntax-operator">:</span> <span class="syntax-keyword">Response</span>) {
+  <span class="syntax-keyword">const</span> user <span class="syntax-operator">=</span> users.find((user) =&gt; user.id <span class="syntax-operator">===</span> request.params.id);
+  <span class="syntax-keyword">if</span> (<span class="syntax-operator">!</span>user) <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">404</span>).send(userNotFound);
 
-  return response.status(200).send(user);
+  <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">200</span>).send(user);
 }
 
-async function UpdateUserHandler(
-  request: Request&lt;{ Params: FindUserParam; Body: UpdateUserPayload }&gt;,
-  response: Response,
+<span class="syntax-keyword">async</span> <span class="syntax-keyword">function</span> UpdateUserHandler(
+  request<span class="syntax-operator">:</span> <span class="syntax-keyword">Request</span><span class="syntax-operator">&lt;</span>{ Params<span class="syntax-operator">:</span> <span class="syntax-keyword">FindUserParam</span>; Body<span class="syntax-operator">:</span> <span class="syntax-keyword">UpdateUserPayload</span> }<span class="syntax-operator">&gt;</span>,
+  response<span class="syntax-operator">:</span> <span class="syntax-keyword">Response</span>,
 ) {
-  const user = users.find((user) =&gt; user.id === request.params.id);
-  if (!user) return response.status(404).send(userNotFound);
+  <span class="syntax-keyword">const</span> user <span class="syntax-operator">=</span> users.find((user) =&gt; user.id <span class="syntax-operator">===</span> request.params.id);
+  <span class="syntax-keyword">if</span> (<span class="syntax-operator">!</span>user) <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">404</span>).send(userNotFound);
 
-  const { name, email, role } = request.body;
-  user.name = name ?? user.name;
-  user.email = email ?? user.email;
-  user.role = role ?? user.role;
+  <span class="syntax-keyword">const</span> { name, email, role } <span class="syntax-operator">=</span> request.body;
+  user.name <span class="syntax-operator">=</span> name <span class="syntax-operator">??</span> user.name;
+  user.email <span class="syntax-operator">=</span> email <span class="syntax-operator">??</span> user.email;
+  user.role <span class="syntax-operator">=</span> role <span class="syntax-operator">??</span> user.role;
 
-  return response.status(200).send(user);
+  <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">200</span>).send(user);
 }
 
-async function DeleteUserHandler(request: Request&lt;{ Params: FindUserParam }&gt;, response: Response) {
-  const remainingUsers = users.filter((user) =&gt; user.id !== request.params.id);
-  if (remainingUsers.length === users.length) return response.status(404).send(userNotFound);
+<span class="syntax-keyword">async</span> <span class="syntax-keyword">function</span> DeleteUserHandler(request<span class="syntax-operator">:</span> <span class="syntax-keyword">Request</span><span class="syntax-operator">&lt;</span>{ Params<span class="syntax-operator">:</span> <span class="syntax-keyword">FindUserParam</span> }<span class="syntax-operator">&gt;</span>, response<span class="syntax-operator">:</span> <span class="syntax-keyword">Response</span>) {
+  <span class="syntax-keyword">const</span> remainingUsers <span class="syntax-operator">=</span> users.filter((user) =&gt; user.id <span class="syntax-operator">!==</span> request.params.id);
+  <span class="syntax-keyword">if</span> (remainingUsers.length <span class="syntax-operator">===</span> users.length) <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">404</span>).send(userNotFound);
 
-  users = remainingUsers;
+  users <span class="syntax-operator">=</span> remainingUsers;
 
-  return response.status(204).send();
+  <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">204</span>).send();
 }
 
-export const UserRoutes: FastifyPluginAsyncZod = async function (route) {
-  route.post(&quot;/users&quot;, {
-    schema: {
-      tags: [&quot;Users&quot;],
-      summary: &quot;Criar usuário&quot;,
-      description: &quot;Cadastra um usuário e gera seu ID.&quot;,
-      operationId: &quot;createUser&quot;,
-      body: CreateUserPayloadSchema,
-      response: { 201: UserSchema, 400: ValidationErrorSchema },
+<span class="syntax-keyword">export</span> <span class="syntax-keyword">const</span> UserRoutes<span class="syntax-operator">:</span> <span class="syntax-keyword">FastifyPluginAsyncZod</span> <span class="syntax-operator">=</span> <span class="syntax-keyword">async</span> <span class="syntax-keyword">function</span> (route) {
+  route.post(<span class="syntax-string">"/users"</span>, {
+    schema<span class="syntax-operator">:</span> {
+      tags<span class="syntax-operator">:</span> [<span class="syntax-string">"Users"</span>],
+      summary<span class="syntax-operator">:</span> <span class="syntax-string">"Criar usuário"</span>,
+      description<span class="syntax-operator">:</span> <span class="syntax-string">"Cadastra um usuário e gera seu ID."</span>,
+      operationId<span class="syntax-operator">:</span> <span class="syntax-string">"createUser"</span>,
+      body<span class="syntax-operator">:</span> <span class="syntax-keyword">CreateUserPayloadSchema</span>,
+      response<span class="syntax-operator">:</span> { 201<span class="syntax-operator">:</span> <span class="syntax-keyword">UserSchema</span>, 400<span class="syntax-operator">:</span> <span class="syntax-keyword">ValidationErrorSchema</span> },
     },
   }, CreateUserHandler);
 
-  route.get(&quot;/users&quot;, {
-    schema: {
-      tags: [&quot;Users&quot;],
-      summary: &quot;Listar usuários&quot;,
-      description: &quot;Retorna os usuários cadastrados em memória.&quot;,
-      operationId: &quot;listUsers&quot;,
-      response: { 200: FindManyUserResponseSchema },
+  route.get(<span class="syntax-string">"/users"</span>, {
+    schema<span class="syntax-operator">:</span> {
+      tags<span class="syntax-operator">:</span> [<span class="syntax-string">"Users"</span>],
+      summary<span class="syntax-operator">:</span> <span class="syntax-string">"Listar usuários"</span>,
+      description<span class="syntax-operator">:</span> <span class="syntax-string">"Retorna os usuários cadastrados em memória."</span>,
+      operationId<span class="syntax-operator">:</span> <span class="syntax-string">"listUsers"</span>,
+      response<span class="syntax-operator">:</span> { 200<span class="syntax-operator">:</span> <span class="syntax-keyword">FindManyUserResponseSchema</span> },
     },
   }, FindManyUserHandler);
 
-  route.get(&quot;/users/:id&quot;, {
-    schema: {
-      tags: [&quot;Users&quot;],
-      summary: &quot;Buscar usuário&quot;,
-      description: &quot;Localiza um usuário pelo seu UUID.&quot;,
-      operationId: &quot;findUser&quot;,
-      params: FindUserParamSchema,
-      response: { 200: UserSchema, 400: ValidationErrorSchema, 404: NotFoundErrorSchema },
+  route.get(<span class="syntax-string">"/users/:id"</span>, {
+    schema<span class="syntax-operator">:</span> {
+      tags<span class="syntax-operator">:</span> [<span class="syntax-string">"Users"</span>],
+      summary<span class="syntax-operator">:</span> <span class="syntax-string">"Buscar usuário"</span>,
+      description<span class="syntax-operator">:</span> <span class="syntax-string">"Localiza um usuário pelo seu UUID."</span>,
+      operationId<span class="syntax-operator">:</span> <span class="syntax-string">"findUser"</span>,
+      params<span class="syntax-operator">:</span> <span class="syntax-keyword">FindUserParamSchema</span>,
+      response<span class="syntax-operator">:</span> { 200<span class="syntax-operator">:</span> <span class="syntax-keyword">UserSchema</span>, 400<span class="syntax-operator">:</span> <span class="syntax-keyword">ValidationErrorSchema</span>, 404<span class="syntax-operator">:</span> <span class="syntax-keyword">NotFoundErrorSchema</span> },
     },
   }, FindUserByIdHandler);
 
-  route.patch(&quot;/users/:id&quot;, {
-    schema: {
-      tags: [&quot;Users&quot;],
-      summary: &quot;Atualizar usuário&quot;,
-      description: &quot;Atualiza os campos enviados e preserva os demais.&quot;,
-      operationId: &quot;updateUser&quot;,
-      params: FindUserParamSchema,
-      body: UpdateUserPayloadSchema,
-      response: { 200: UserSchema, 400: ValidationErrorSchema, 404: NotFoundErrorSchema },
+  route.patch(<span class="syntax-string">"/users/:id"</span>, {
+    schema<span class="syntax-operator">:</span> {
+      tags<span class="syntax-operator">:</span> [<span class="syntax-string">"Users"</span>],
+      summary<span class="syntax-operator">:</span> <span class="syntax-string">"Atualizar usuário"</span>,
+      description<span class="syntax-operator">:</span> <span class="syntax-string">"Atualiza os campos enviados e preserva os demais."</span>,
+      operationId<span class="syntax-operator">:</span> <span class="syntax-string">"updateUser"</span>,
+      params<span class="syntax-operator">:</span> <span class="syntax-keyword">FindUserParamSchema</span>,
+      body<span class="syntax-operator">:</span> <span class="syntax-keyword">UpdateUserPayloadSchema</span>,
+      response<span class="syntax-operator">:</span> { 200<span class="syntax-operator">:</span> <span class="syntax-keyword">UserSchema</span>, 400<span class="syntax-operator">:</span> <span class="syntax-keyword">ValidationErrorSchema</span>, 404<span class="syntax-operator">:</span> <span class="syntax-keyword">NotFoundErrorSchema</span> },
     },
   }, UpdateUserHandler);
 
-  route.delete(&quot;/users/:id&quot;, {
-    schema: {
-      tags: [&quot;Users&quot;],
-      summary: &quot;Remover usuário&quot;,
-      description: &quot;Exclui o usuário e encerra a resposta sem corpo.&quot;,
-      operationId: &quot;deleteUser&quot;,
-      params: FindUserParamSchema,
-      response: {
-        204: z.null().describe(&quot;Usuário removido, sem conteúdo&quot;),
-        400: ValidationErrorSchema,
-        404: NotFoundErrorSchema,
+  route.<span class="syntax-operator">delete</span>(<span class="syntax-string">"/users/:id"</span>, {
+    schema<span class="syntax-operator">:</span> {
+      tags<span class="syntax-operator">:</span> [<span class="syntax-string">"Users"</span>],
+      summary<span class="syntax-operator">:</span> <span class="syntax-string">"Remover usuário"</span>,
+      description<span class="syntax-operator">:</span> <span class="syntax-string">"Exclui o usuário e encerra a resposta sem corpo."</span>,
+      operationId<span class="syntax-operator">:</span> <span class="syntax-string">"deleteUser"</span>,
+      params<span class="syntax-operator">:</span> <span class="syntax-keyword">FindUserParamSchema</span>,
+      response<span class="syntax-operator">:</span> {
+        204<span class="syntax-operator">:</span> <span class="syntax-keyword">z.null</span>().describe(<span class="syntax-string">"Usuário removido, sem conteúdo"</span>),
+        400<span class="syntax-operator">:</span> <span class="syntax-keyword">ValidationErrorSchema</span>,
+        404<span class="syntax-operator">:</span> <span class="syntax-keyword">NotFoundErrorSchema</span>,
       },
     },
   }, DeleteUserHandler);
 };
 </code></pre></section>
-<section class="step"><h2 class="section-title">13. server.ts completo</h2><pre><code class="language-ts">import {
+<section class="step"><h2 class="section-title">13. server.ts completo</h2><pre><code class="language-ts"><span class="syntax-keyword">import</span> {
   hasZodFastifySchemaValidationErrors,
   isResponseSerializationError,
   jsonSchemaTransform,
   jsonSchemaTransformObject,
   serializerCompiler,
   validatorCompiler,
-} from &quot;@fastify/type-provider-zod&quot;;
-import swagger from &quot;@fastify/swagger&quot;;
-import scalar from &quot;@scalar/fastify-api-reference&quot;;
-import fastify from &quot;fastify&quot;;
-import { z } from &quot;zod/v4&quot;;
-import { UserRoutes, ValidationErrorCodes } from &quot;./routes&quot;;
+} <span class="syntax-keyword">from</span> <span class="syntax-string">"@fastify/type-provider-zod"</span>;
+<span class="syntax-keyword">import</span> swagger <span class="syntax-keyword">from</span> <span class="syntax-string">"@fastify/swagger"</span>;
+<span class="syntax-keyword">import</span> scalar <span class="syntax-keyword">from</span> <span class="syntax-string">"@scalar/fastify-api-reference"</span>;
+<span class="syntax-keyword">import</span> fastify <span class="syntax-keyword">from</span> <span class="syntax-string">"fastify"</span>;
+<span class="syntax-keyword">import</span> { z } <span class="syntax-keyword">from</span> <span class="syntax-string">"zod/v4"</span>;
+<span class="syntax-keyword">import</span> { UserRoutes, ValidationErrorCodes } <span class="syntax-keyword">from</span> <span class="syntax-string">"./routes"</span>;
 
-const server = fastify();
-const apiTitle = &quot;CRUD API&quot;;
+<span class="syntax-keyword">const</span> server <span class="syntax-operator">=</span> fastify();
+<span class="syntax-keyword">const</span> apiTitle <span class="syntax-operator">=</span> <span class="syntax-string">"CRUD API"</span>;
 
 server.setValidatorCompiler(validatorCompiler);
 server.setSerializerCompiler(serializerCompiler);
 
-server.setErrorHandler(function (error, _request, response) {
-  if (hasZodFastifySchemaValidationErrors(error)) {
-    const { validationContext, validation } = error;
-    const code = ValidationErrorCodes[validationContext ?? &quot;fallback&quot;];
+server.setErrorHandler(<span class="syntax-keyword">function</span> (error, _request, response) {
+  <span class="syntax-keyword">if</span> (hasZodFastifySchemaValidationErrors(error)) {
+    <span class="syntax-keyword">const</span> { validationContext, validation } <span class="syntax-operator">=</span> error;
+    <span class="syntax-keyword">const</span> code <span class="syntax-operator">=</span> ValidationErrorCodes[validationContext <span class="syntax-operator">??</span> <span class="syntax-string">"fallback"</span>];
 
-    return response.status(400).send({
-      status: 400,
+    <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">400</span>).send({
+      status<span class="syntax-operator">:</span> <span class="syntax-keyword">400</span>,
       code,
-      cause: validation.map((issue) =&gt; ({
-        path: issue.instancePath,
-        message: issue.message ?? &quot;Valor inválido.&quot;,
+      cause<span class="syntax-operator">:</span> <span class="syntax-keyword">validation.map</span>((issue) =&gt; ({
+        path<span class="syntax-operator">:</span> <span class="syntax-keyword">issue.instancePath</span>,
+        message<span class="syntax-operator">:</span> <span class="syntax-keyword">issue.message</span> <span class="syntax-operator">??</span> <span class="syntax-string">"Valor inválido."</span>,
       })),
     });
   }
 
-  if (isResponseSerializationError(error)) {
+  <span class="syntax-keyword">if</span> (isResponseSerializationError(error)) {
     console.error(error);
 
-    return response.status(500).send({
-      status: 500,
-      code: &quot;RESPONSE_SERIALIZATION_ERROR&quot;,
-      cause: &quot;Erro interno ao serializar a resposta.&quot;,
+    <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">500</span>).send({
+      status<span class="syntax-operator">:</span> <span class="syntax-keyword">500</span>,
+      code<span class="syntax-operator">:</span> <span class="syntax-string">"RESPONSE_SERIALIZATION_ERROR"</span>,
+      cause<span class="syntax-operator">:</span> <span class="syntax-string">"Erro interno ao serializar a resposta."</span>,
     });
   }
 
-  if (error instanceof Error &amp;&amp; &quot;statusCode&quot; in error &amp;&amp; error.statusCode === 400) {
-    return response.status(400).send({
-      status: 400,
-      code: ValidationErrorCodes.body,
-      cause: [{ path: &quot;&quot;, message: error.message }],
+  <span class="syntax-keyword">if</span> (error <span class="syntax-operator">instanceof</span> Error <span class="syntax-operator">&amp;&amp;</span> <span class="syntax-string">"statusCode"</span> <span class="syntax-operator">in</span> error <span class="syntax-operator">&amp;&amp;</span> error.statusCode <span class="syntax-operator">===</span> <span class="syntax-number">400</span>) {
+    <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">400</span>).send({
+      status<span class="syntax-operator">:</span> <span class="syntax-keyword">400</span>,
+      code<span class="syntax-operator">:</span> <span class="syntax-keyword">ValidationErrorCodes.body</span>,
+      cause<span class="syntax-operator">:</span> [{ path<span class="syntax-operator">:</span> <span class="syntax-string">""</span>, message<span class="syntax-operator">:</span> <span class="syntax-keyword">error.message</span> }],
     });
   }
 
-  return response.send(error);
+  <span class="syntax-keyword">return</span> response.send(error);
 });
 
-await server.register(swagger, {
-  openapi: {
-    openapi: &quot;3.1.0&quot;,
-    info: {
-      title: apiTitle,
-      description: &quot;API do curso para operações de cadastro. O recurso desta aula é usuários.&quot;,
-      version: &quot;1.0.0&quot;,
+<span class="syntax-keyword">await</span> server.register(swagger, {
+  openapi<span class="syntax-operator">:</span> {
+    openapi<span class="syntax-operator">:</span> <span class="syntax-string">"3.1.0"</span>,
+    info<span class="syntax-operator">:</span> {
+      title<span class="syntax-operator">:</span> <span class="syntax-keyword">apiTitle</span>,
+      description<span class="syntax-operator">:</span> <span class="syntax-string">"API do curso para operações de cadastro. O recurso desta aula é usuários."</span>,
+      version<span class="syntax-operator">:</span> <span class="syntax-string">"1.0.0"</span>,
     },
-    servers: [{ url: &quot;/&quot; }],
-    tags: [{ name: &quot;Users&quot;, description: &quot;Gerenciamento de usuários&quot; }],
+    servers<span class="syntax-operator">:</span> [{ url<span class="syntax-operator">:</span> <span class="syntax-string">"/"</span> }],
+    tags<span class="syntax-operator">:</span> [{ name<span class="syntax-operator">:</span> <span class="syntax-string">"Users"</span>, description<span class="syntax-operator">:</span> <span class="syntax-string">"Gerenciamento de usuários"</span> }],
   },
-  transform: jsonSchemaTransform,
-  transformObject: jsonSchemaTransformObject,
+  transform<span class="syntax-operator">:</span> <span class="syntax-keyword">jsonSchemaTransform</span>,
+  transformObject<span class="syntax-operator">:</span> <span class="syntax-keyword">jsonSchemaTransformObject</span>,
 });
 
-await server.register(scalar, {
-  routePrefix: &quot;/docs&quot;,
-  configuration: {
-    title: apiTitle,
-    theme: &quot;purple&quot;,
-    layout: &quot;modern&quot;,
+<span class="syntax-keyword">await</span> server.register(scalar, {
+  routePrefix<span class="syntax-operator">:</span> <span class="syntax-string">"/docs"</span>,
+  configuration<span class="syntax-operator">:</span> {
+    title<span class="syntax-operator">:</span> <span class="syntax-keyword">apiTitle</span>,
+    theme<span class="syntax-operator">:</span> <span class="syntax-string">"purple"</span>,
+    layout<span class="syntax-operator">:</span> <span class="syntax-string">"modern"</span>,
   },
 });
 
-server.get(&quot;/&quot;, {
-  schema: { hide: true, response: { 200: z.string() } },
-}, function (request, response) {
-  console.log(&quot;Request ID:&quot;, request.id);
-  console.log(&quot;Request IP:&quot;, request.ip);
-  console.log(&quot;Request Method:&quot;, request.method);
+server.get(<span class="syntax-string">"/"</span>, {
+  schema<span class="syntax-operator">:</span> { hide<span class="syntax-operator">:</span> <span class="syntax-keyword">true</span>, response<span class="syntax-operator">:</span> { 200<span class="syntax-operator">:</span> <span class="syntax-keyword">z.string</span>() } },
+}, <span class="syntax-keyword">function</span> (request, response) {
+  console.log(<span class="syntax-string">"Request ID:"</span>, request.id);
+  console.log(<span class="syntax-string">"Request IP:"</span>, request.ip);
+  console.log(<span class="syntax-string">"Request Method:"</span>, request.method);
 
-  return response.send(&quot;Hello World!&quot;);
+  <span class="syntax-keyword">return</span> response.send(<span class="syntax-string">"Hello World!"</span>);
 });
 
 server.register(UserRoutes);
 
-server.listen({ host: &quot;0.0.0.0&quot;, port: 3333 }, function (error, address) {
-  if (error) {
+server.listen({ host<span class="syntax-operator">:</span> <span class="syntax-string">"0.0.0.0"</span>, port<span class="syntax-operator">:</span> <span class="syntax-keyword">3333</span> }, <span class="syntax-keyword">function</span> (error, address) {
+  <span class="syntax-keyword">if</span> (error) {
     console.error(error);
-    process.exit(1);
+    process.exit(<span class="syntax-number">1</span>);
   }
 
-  console.log(&quot;Server listening on:&quot;, address);
-  console.log(&quot;Documentation:&quot;, `${address}/docs`);
+  console.log(<span class="syntax-string">"Server listening on:"</span>, address);
+  console.log(<span class="syntax-string">"Documentation:"</span>, <span class="syntax-string">`</span><span class="syntax-string">${</span>address<span class="syntax-string">}</span><span class="syntax-string">/docs</span><span class="syntax-string">`</span>);
 });
 </code></pre></section>
 <section class="terms"><h2 class="section-title">
