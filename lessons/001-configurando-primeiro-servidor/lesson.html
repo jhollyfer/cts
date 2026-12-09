@@ -56,6 +56,13 @@ code, pre, .number { font-family: var(--mono); font-variant-numeric: tabular-num
 code { font-size: .9em; overflow-wrap: anywhere; background: var(--subtle); padding: .12em .22em; border-radius: 4px }
 pre { background: #0f161e; color: #d9dfe5; border: 1px solid #0f161e; border-radius: 4px; padding: 15px; overflow-x: auto; line-height: 1.5 }
 pre code { background: none; padding: 0 }
+pre .syntax-comment { color: #a3afbd; font-style: italic }
+pre .syntax-command { color: #85d8ff; font-weight: 600 }
+pre .syntax-option, pre .syntax-keyword { color: #d4bcff }
+pre .syntax-string { color: #ffd096 }
+pre .syntax-number, pre .syntax-variable, pre code.language-text { color: #a8e8be }
+pre .syntax-key, pre .syntax-function { color: #85d8ff }
+pre .syntax-operator { color: #f5adcb }
 table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: .94rem }
 th, td { text-align: left; vertical-align: top; border: 1px solid var(--line); padding: 8px 10px; overflow-wrap: anywhere }
 th { background: var(--subtle); color: var(--ink); font-weight: 600 }
@@ -146,121 +153,121 @@ pre:focus-visible { outline-offset: 2px }
 <div class="key"><p>Você vai montar o servidor que recebe o primeiro pedido da API do curso. Sem a rota da raiz, o Fastify recebe <code>GET /</code> e devolve <code>404</code>. A rota liga o método e o caminho ao handler. Nos passos abaixo, você registra esse handler e confere a resposta <code>200</code> pelo terminal.</p></div>
 
 </section>
-<section class="step"><h2 class="section-title">1. Criar a pasta do projeto</h2><pre><code class="language-bash"># cria a pasta do projeto
-mkdir todo
+<section class="step"><h2 class="section-title">1. Criar a pasta do projeto</h2><pre><code class="language-console"><span class="syntax-comment"># cria a pasta do projeto
+</span><span class="syntax-command">mkdir</span> todo
 
-# entra na pasta
-cd todo
+<span class="syntax-comment"># entra na pasta
+</span><span class="syntax-command">cd</span> todo
 
-# abre a pasta no editor de código (escolha o que você usa)
-zed .   # Zed
-code .  # VS Code
-nvim .  # Neovim
-</code></pre></section>
-<section class="step"><h2 class="section-title">2. Instalar ferramentas globais</h2><pre><code class="language-bash"># instala o pnpm (gerenciador de pacotes)
-npm install --global pnpm
+<span class="syntax-comment"># abre a pasta no editor de código (escolha o que você usa)
+</span><span class="syntax-command">zed</span> .   <span class="syntax-comment"># Zed
+</span><span class="syntax-command">code</span> .  <span class="syntax-comment"># VS Code
+</span><span class="syntax-command">nvim</span> .  <span class="syntax-comment"># Neovim
+</span></code></pre></section>
+<section class="step"><h2 class="section-title">2. Instalar ferramentas globais</h2><pre><code class="language-console"><span class="syntax-comment"># instala o pnpm (gerenciador de pacotes)
+</span><span class="syntax-command">npm</span> install <span class="syntax-option">--global</span> pnpm
 
-# instala o compilador TypeScript globalmente
-npm install --global typescript
+<span class="syntax-comment"># instala o compilador TypeScript globalmente
+</span><span class="syntax-command">npm</span> install <span class="syntax-option">--global</span> typescript
 
-# instala o tsx para executar arquivos .ts pelo terminal
-npm install --global tsx
+<span class="syntax-comment"># instala o tsx para executar arquivos .ts pelo terminal
+</span><span class="syntax-command">npm</span> install <span class="syntax-option">--global</span> tsx
 </code></pre></section>
-<section class="step"><h2 class="section-title">3. Iniciar o projeto</h2><pre><code class="language-bash"># cria o package.json do projeto
-pnpm init --init-type module
+<section class="step"><h2 class="section-title">3. Iniciar o projeto</h2><pre><code class="language-console"><span class="syntax-comment"># cria o package.json do projeto
+</span><span class="syntax-command">pnpm</span> init <span class="syntax-option">--init-type</span> module
 </code></pre></section>
-<section class="step"><h2 class="section-title">4. Instalar dependências de desenvolvimento</h2><pre><code class="language-bash"># instala o TypeScript como dependência de desenvolvimento
-# (garante que todos usem a mesma versão do projeto, não a global)
-pnpm install -D typescript
+<section class="step"><h2 class="section-title">4. Instalar dependências de desenvolvimento</h2><pre><code class="language-console"><span class="syntax-comment"># instala o TypeScript como dependência de desenvolvimento
+</span><span class="syntax-comment"># (garante que todos usem a mesma versão do projeto, não a global)
+</span><span class="syntax-command">pnpm</span> install <span class="syntax-option">-D</span> typescript
 
-# instala o tsx como dependência de desenvolvimento
-pnpm install -D tsx
+<span class="syntax-comment"># instala o tsx como dependência de desenvolvimento
+</span><span class="syntax-command">pnpm</span> install <span class="syntax-option">-D</span> tsx
 
-# instala as tipagens do Node.js
-# sem ele o TypeScript não reconhece process, Buffer, módulos nativos (fs, path...) etc.
-pnpm install -D @types/node
+<span class="syntax-comment"># instala as tipagens do Node.js
+</span><span class="syntax-comment"># sem ele o TypeScript não reconhece process, Buffer, módulos nativos (fs, path...) etc.
+</span><span class="syntax-command">pnpm</span> install <span class="syntax-option">-D</span> @types/node
 
-# inicializa o TypeScript com a versão instalada no projeto
-pnpm exec tsc --init
+<span class="syntax-comment"># inicializa o TypeScript com a versão instalada no projeto
+</span><span class="syntax-command">pnpm</span> <span class="syntax-function">exec</span> tsc <span class="syntax-option">--init</span>
 </code></pre></section>
-<section class="step"><h2 class="section-title">5. Aprovar scripts de build</h2><pre><code class="language-bash"># o pnpm bloqueia por padrão scripts de pós-instalação dos pacotes
-# esse comando lista os pacotes que precisam rodar build (ex: esbuild, usado pelo tsx)
-# e deixa você aprovar quais podem executar
-pnpm approve-builds
+<section class="step"><h2 class="section-title">5. Aprovar scripts de build</h2><pre><code class="language-console"><span class="syntax-comment"># o pnpm bloqueia por padrão scripts de pós-instalação dos pacotes
+</span><span class="syntax-comment"># esse comando lista os pacotes que precisam rodar build (ex: esbuild, usado pelo tsx)
+</span><span class="syntax-comment"># e deixa você aprovar quais podem executar
+</span><span class="syntax-command">pnpm</span> approve-builds
 </code></pre></section>
-<section class="step"><h2 class="section-title">6. Instalar o Fastify</h2><pre><code class="language-bash"># instala o Fastify, framework web para criar o servidor HTTP
-# (rápido, leve e com suporte nativo a TypeScript)
-# sem o -D porque o servidor precisa dele rodando em produção
-pnpm install fastify
+<section class="step"><h2 class="section-title">6. Instalar o Fastify</h2><pre><code class="language-console"><span class="syntax-comment"># instala o Fastify, framework web para criar o servidor HTTP
+</span><span class="syntax-comment"># (rápido, leve e com suporte nativo a TypeScript)
+</span><span class="syntax-comment"># sem o -D porque o servidor precisa dele rodando em produção
+</span><span class="syntax-command">pnpm</span> install fastify
 </code></pre></section>
-<section class="step"><h2 class="section-title">7. Instalar o tsup</h2><pre><code class="language-bash"># instala o tsup como dependência de desenvolvimento
-# empacota o código TypeScript em JavaScript para produção (gera a pasta dist)
-# usa o esbuild por baixo, então é bem mais rápido que o tsc para build
-pnpm install -D tsup
+<section class="step"><h2 class="section-title">7. Instalar o tsup</h2><pre><code class="language-console"><span class="syntax-comment"># instala o tsup como dependência de desenvolvimento
+</span><span class="syntax-comment"># empacota o código TypeScript em JavaScript para produção (gera a pasta dist)
+</span><span class="syntax-comment"># usa o esbuild por baixo, então é bem mais rápido que o tsc para build
+</span><span class="syntax-command">pnpm</span> install <span class="syntax-option">-D</span> tsup
 </code></pre></section>
-<section class="step"><h2 class="section-title">8. Criar o arquivo do servidor</h2><pre><code class="language-bash"># cria o arquivo server.ts, ponto de entrada da aplicação
-# é aqui que o Fastify vai ser configurado e o servidor iniciado
-touch server.ts
+<section class="step"><h2 class="section-title">8. Criar o arquivo do servidor</h2><pre><code class="language-console"><span class="syntax-comment"># cria o arquivo server.ts, ponto de entrada da aplicação
+</span><span class="syntax-comment"># é aqui que o Fastify vai ser configurado e o servidor iniciado
+</span><span class="syntax-command">touch</span> server.ts
 </code></pre></section>
 <section class="step"><h2 class="section-title">9. Escrever o servidor</h2><p>Conteúdo do <code>server.ts</code>:</p>
-<pre><code class="language-ts">// importa a função que cria a instância do Fastify
-import fastify from &quot;fastify&quot;;
+<pre><code class="language-ts"><span class="syntax-comment">// importa a função que cria a instância do Fastify</span>
+<span class="syntax-keyword">import</span> fastify <span class="syntax-keyword">from</span> <span class="syntax-string">"fastify"</span>;
 
-// cria o servidor
-const server = fastify();
+<span class="syntax-comment">// cria o servidor</span>
+<span class="syntax-keyword">const</span> server <span class="syntax-operator">=</span> fastify();
 
-// configurações de onde o servidor vai escutar
-const options = {
-  host: &quot;0.0.0.0&quot;, // aceita conexões de qualquer IP (não só localhost)
-  port: 3333, // porta do servidor
+<span class="syntax-comment">// configurações de onde o servidor vai escutar</span>
+<span class="syntax-keyword">const</span> options <span class="syntax-operator">=</span> {
+  host<span class="syntax-operator">:</span> <span class="syntax-string">"0.0.0.0"</span>, <span class="syntax-comment">// aceita conexões de qualquer IP (não só localhost)</span>
+  port<span class="syntax-operator">:</span> <span class="syntax-keyword">3333</span>, <span class="syntax-comment">// porta do servidor</span>
 };
 
-// função chamada quando o servidor termina de subir (ou falha)
-function handler(error: Error | null, address: string): void {
-  // se deu erro ao subir, encerra o processo com código de falha
-  if (error) return process.exit(1);
+<span class="syntax-comment">// função chamada quando o servidor termina de subir (ou falha)</span>
+<span class="syntax-keyword">function</span> handler(error<span class="syntax-operator">:</span> <span class="syntax-keyword">Error</span> <span class="syntax-operator">|</span> <span class="syntax-keyword">null</span>, address<span class="syntax-operator">:</span> <span class="syntax-keyword">string</span>)<span class="syntax-operator">:</span> <span class="syntax-operator">void</span> {
+  <span class="syntax-comment">// se deu erro ao subir, encerra o processo com código de falha</span>
+  <span class="syntax-keyword">if</span> (error) <span class="syntax-keyword">return</span> process.exit(<span class="syntax-number">1</span>);
 
-  // se subiu certo, mostra o endereço no terminal
-  console.log(&quot;Server listen on &quot; + address);
+  <span class="syntax-comment">// se subiu certo, mostra o endereço no terminal</span>
+  console.log(<span class="syntax-string">"Server listen on "</span> <span class="syntax-operator">+</span> address);
 }
 
-// inicia o servidor com as opções e a função de retorno
+<span class="syntax-comment">// inicia o servidor com as opções e a função de retorno</span>
 server.listen(options, handler);
 </code></pre></section>
-<section class="step"><h2 class="section-title">10. Rodar o servidor</h2><pre><code class="language-bash"># executa o server.ts direto, sem precisar compilar
-tsx server.ts
+<section class="step"><h2 class="section-title">10. Rodar o servidor</h2><pre><code class="language-console"><span class="syntax-comment"># executa o server.ts direto, sem precisar compilar
+</span><span class="syntax-command">tsx</span> server.ts
 </code></pre>
 <p>Saída no terminal:</p>
-<pre><code>Server listen on http://127.0.0.1:3333
+<pre><code class="language-text">Server listen on http://127.0.0.1:3333
 </code></pre>
 <p>O servidor está no ar, mas ainda não tem nenhuma rota. Se você acessar <code>http://localhost:3333</code> agora, o Fastify responde com erro 404 (rota não encontrada).</p>
 <p>Para parar o servidor, use <code>Ctrl + C</code> no terminal.</p></section>
 <section class="step"><h2 class="section-title">11. Criar a primeira rota</h2><p>Adicione no <code>server.ts</code>, <strong>antes</strong> do <code>server.listen(...)</code>:</p>
-<pre><code class="language-ts">// primeira rota: responde requisições GET na raiz &quot;/&quot;
-server.get(&quot;/&quot;, function (request, response) {
-  // mostra no terminal algumas informações da requisição
-  console.log(&quot;Request ID: &quot;, request.id); // identificador único da requisição
-  console.log(&quot;Request IP: &quot;, request.ip); // IP de quem fez a requisição
-  console.log(&quot;Request Method: &quot;, request.method); // método HTTP (GET, POST...)
+<pre><code class="language-ts"><span class="syntax-comment">// primeira rota: responde requisições GET na raiz "/"</span>
+server.get(<span class="syntax-string">"/"</span>, <span class="syntax-keyword">function</span> (request, response) {
+  <span class="syntax-comment">// mostra no terminal algumas informações da requisição</span>
+  console.log(<span class="syntax-string">"Request ID: "</span>, request.id); <span class="syntax-comment">// identificador único da requisição</span>
+  console.log(<span class="syntax-string">"Request IP: "</span>, request.ip); <span class="syntax-comment">// IP de quem fez a requisição</span>
+  console.log(<span class="syntax-string">"Request Method: "</span>, request.method); <span class="syntax-comment">// método HTTP (GET, POST...)</span>
 
-  // envia a resposta para o cliente
-  return response.send(&quot;Hello World!&quot;);
+  <span class="syntax-comment">// envia a resposta para o cliente</span>
+  <span class="syntax-keyword">return</span> response.send(<span class="syntax-string">"Hello World!"</span>);
 });
 </code></pre>
 <p>As rotas precisam ser registradas antes do <code>listen</code>, porque depois que o servidor sobe o Fastify não aceita mais rotas novas.</p></section>
-<section class="step"><h2 class="section-title">12. Testar a rota</h2><pre><code class="language-bash"># para o servidor anterior (Ctrl + C) e roda de novo para carregar a rota
-tsx server.ts
+<section class="step"><h2 class="section-title">12. Testar a rota</h2><pre><code class="language-console"><span class="syntax-comment"># para o servidor anterior (Ctrl + C) e roda de novo para carregar a rota
+</span><span class="syntax-command">tsx</span> server.ts
 
-# com o servidor rodando, acesse no navegador: http://localhost:3333
-# ou teste pelo terminal:
-curl http://localhost:3333
+<span class="syntax-comment"># com o servidor rodando, acesse no navegador: http://localhost:3333
+</span><span class="syntax-comment"># ou teste pelo terminal:
+</span><span class="syntax-command">curl</span> http://localhost:3333
 </code></pre></section>
 <section class="step"><h2 class="section-title">13. Entendendo o resultado</h2><p>No navegador, ao acessar <code>http://localhost:3333</code>, aparece:</p>
-<pre><code>Hello World!
+<pre><code class="language-text">Hello World!
 </code></pre>
 <p>É o texto enviado pelo <code>response.send("Hello World!")</code> da rota <code>/</code>.</p>
 <p>No terminal, a saída fica assim:</p>
-<pre><code>Server listen on http://127.0.0.1:3333   # servidor subiu, mensagem da função handler
+<pre><code class="language-text">Server listen on http://127.0.0.1:3333   # servidor subiu, mensagem da função handler
 Request ID:  req-1                       # o navegador fez a requisição
 Request IP:  127.0.0.1
 Request Method:  GET
@@ -274,40 +281,40 @@ Request Method:  GET
 </ul>
 <p>As linhas de <code>Request</code> aparecem a cada acesso, enquanto o <code>Server listen on</code> aparece só na inicialização.</p>
 <p>Se aparecer um ID pulado (ex: <code>req-1</code> e depois <code>req-3</code>), é porque o navegador também pede o <code>/favicon.ico</code> sozinho. Essa requisição gasta um ID, mas não mostra nada no terminal porque essa rota não existe.</p></section>
-<section class="step"><h2 class="section-title">14. server.ts completo</h2><pre><code class="language-ts">// importa a função que cria a instância do Fastify
-import fastify from &quot;fastify&quot;;
+<section class="step"><h2 class="section-title">14. server.ts completo</h2><pre><code class="language-ts"><span class="syntax-comment">// importa a função que cria a instância do Fastify</span>
+<span class="syntax-keyword">import</span> fastify <span class="syntax-keyword">from</span> <span class="syntax-string">"fastify"</span>;
 
-// cria o servidor
-const server = fastify();
+<span class="syntax-comment">// cria o servidor</span>
+<span class="syntax-keyword">const</span> server <span class="syntax-operator">=</span> fastify();
 
-// configurações de onde o servidor vai escutar
-const options = {
-  host: &quot;0.0.0.0&quot;, // aceita conexões de qualquer IP (não só localhost)
-  port: 3333, // porta do servidor
+<span class="syntax-comment">// configurações de onde o servidor vai escutar</span>
+<span class="syntax-keyword">const</span> options <span class="syntax-operator">=</span> {
+  host<span class="syntax-operator">:</span> <span class="syntax-string">"0.0.0.0"</span>, <span class="syntax-comment">// aceita conexões de qualquer IP (não só localhost)</span>
+  port<span class="syntax-operator">:</span> <span class="syntax-keyword">3333</span>, <span class="syntax-comment">// porta do servidor</span>
 };
 
-// função chamada quando o servidor termina de subir (ou falha)
-function handler(error: Error | null, address: string): void {
-  // se deu erro ao subir, encerra o processo com código de falha
-  if (error) return process.exit(1);
+<span class="syntax-comment">// função chamada quando o servidor termina de subir (ou falha)</span>
+<span class="syntax-keyword">function</span> handler(error<span class="syntax-operator">:</span> <span class="syntax-keyword">Error</span> <span class="syntax-operator">|</span> <span class="syntax-keyword">null</span>, address<span class="syntax-operator">:</span> <span class="syntax-keyword">string</span>)<span class="syntax-operator">:</span> <span class="syntax-operator">void</span> {
+  <span class="syntax-comment">// se deu erro ao subir, encerra o processo com código de falha</span>
+  <span class="syntax-keyword">if</span> (error) <span class="syntax-keyword">return</span> process.exit(<span class="syntax-number">1</span>);
 
-  // se subiu certo, mostra o endereço no terminal
-  console.log(&quot;Server listen on &quot; + address);
+  <span class="syntax-comment">// se subiu certo, mostra o endereço no terminal</span>
+  console.log(<span class="syntax-string">"Server listen on "</span> <span class="syntax-operator">+</span> address);
 }
 
-// primeira rota: responde requisições GET na raiz &quot;/&quot;
-server.get(&quot;/&quot;, function (request, response) {
-  // mostra no terminal algumas informações da requisição
-  console.log(&quot;Request ID: &quot;, request.id); // identificador único da requisição
-  console.log(&quot;Request IP: &quot;, request.ip); // IP de quem fez a requisição
-  console.log(&quot;Request Method: &quot;, request.method); // método HTTP (GET, POST...)
+<span class="syntax-comment">// primeira rota: responde requisições GET na raiz "/"</span>
+server.get(<span class="syntax-string">"/"</span>, <span class="syntax-keyword">function</span> (request, response) {
+  <span class="syntax-comment">// mostra no terminal algumas informações da requisição</span>
+  console.log(<span class="syntax-string">"Request ID: "</span>, request.id); <span class="syntax-comment">// identificador único da requisição</span>
+  console.log(<span class="syntax-string">"Request IP: "</span>, request.ip); <span class="syntax-comment">// IP de quem fez a requisição</span>
+  console.log(<span class="syntax-string">"Request Method: "</span>, request.method); <span class="syntax-comment">// método HTTP (GET, POST...)</span>
 
-  // envia a resposta para o cliente
-  return response.send(&quot;Hello World!&quot;);
+  <span class="syntax-comment">// envia a resposta para o cliente</span>
+  <span class="syntax-keyword">return</span> response.send(<span class="syntax-string">"Hello World!"</span>);
 });
 
-// inicia o servidor com as opções e a função de retorno
-// (as rotas precisam ser registradas antes dessa linha)
+<span class="syntax-comment">// inicia o servidor com as opções e a função de retorno</span>
+<span class="syntax-comment">// (as rotas precisam ser registradas antes dessa linha)</span>
 server.listen(options, handler);
 </code></pre></section>
 <section class="terms"><h2 class="section-title">

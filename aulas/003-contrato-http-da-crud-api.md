@@ -14,14 +14,14 @@ Na aula 2, o handler chama `safeParse` para recusar um e-mail inválido. Se a re
 
 No projeto da aula 2, instale o provedor Zod, o gerador OpenAPI e a interface do Scalar.
 
-```bash
+```console
 pnpm add zod@4 @fastify/type-provider-zod @fastify/swagger @scalar/fastify-api-reference
 pnpm add -D openapi-types
 ```
 
 Para rodar a versão já montada, use a [branch `aula-3`](https://github.com/jhollyfer/cts/tree/aula-3). Se ela estiver selecionada, basta instalar pelo lockfile.
 
-```bash
+```console
 pnpm install --frozen-lockfile
 ```
 
@@ -202,13 +202,13 @@ Adicione `setErrorHandler` em `server.ts` antes de registrar `UserRoutes`. O pro
 
 Com a implementação da aula 3, rode o servidor no terminal.
 
-```bash
+```console
 tsx server.ts
 ```
 
 Envie um cadastro válido.
 
-```bash
+```console
 curl -i -X POST http://localhost:3333/users \
   -H 'Content-Type: application/json' \
   -d '{"name":"Marcos Rodrigues","email":"marcos@example.com","role":"CLIENT"}'
@@ -218,7 +218,7 @@ A API responde `201 Created` com o UUID gerado. Guarde o ID recebido para testar
 
 Envie o mesmo cadastro com um e-mail inválido.
 
-```bash
+```console
 curl -i -X POST http://localhost:3333/users \
   -H 'Content-Type: application/json' \
   -d '{"name":"Marcos Rodrigues","email":"marcos","role":"CLIENT"}'
@@ -240,7 +240,7 @@ A API responde `400 Bad Request` antes de chamar o handler.
 
 Substitua o valor de `USER_ID` pelo ID que recebeu no `POST`.
 
-```bash
+```console
 USER_ID='cole-o-uuid-aqui'
 
 curl -i http://localhost:3333/users

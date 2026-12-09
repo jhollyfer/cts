@@ -10,7 +10,7 @@ Você vai montar o servidor que recebe o primeiro pedido da API do curso. Sem a 
 
 ## 1. Criar a pasta do projeto
 
-```bash
+```console
 # cria a pasta do projeto
 mkdir todo
 
@@ -25,7 +25,7 @@ nvim .  # Neovim
 
 ## 2. Instalar ferramentas globais
 
-```bash
+```console
 # instala o pnpm (gerenciador de pacotes)
 npm install --global pnpm
 
@@ -38,14 +38,14 @@ npm install --global tsx
 
 ## 3. Iniciar o projeto
 
-```bash
+```console
 # cria o package.json do projeto
 pnpm init --init-type module
 ```
 
 ## 4. Instalar dependências de desenvolvimento
 
-```bash
+```console
 # instala o TypeScript como dependência de desenvolvimento
 # (garante que todos usem a mesma versão do projeto, não a global)
 pnpm install -D typescript
@@ -63,7 +63,7 @@ pnpm exec tsc --init
 
 ## 5. Aprovar scripts de build
 
-```bash
+```console
 # o pnpm bloqueia por padrão scripts de pós-instalação dos pacotes
 # esse comando lista os pacotes que precisam rodar build (ex: esbuild, usado pelo tsx)
 # e deixa você aprovar quais podem executar
@@ -72,7 +72,7 @@ pnpm approve-builds
 
 ## 6. Instalar o Fastify
 
-```bash
+```console
 # instala o Fastify, framework web para criar o servidor HTTP
 # (rápido, leve e com suporte nativo a TypeScript)
 # sem o -D porque o servidor precisa dele rodando em produção
@@ -81,7 +81,7 @@ pnpm install fastify
 
 ## 7. Instalar o tsup
 
-```bash
+```console
 # instala o tsup como dependência de desenvolvimento
 # empacota o código TypeScript em JavaScript para produção (gera a pasta dist)
 # usa o esbuild por baixo, então é bem mais rápido que o tsc para build
@@ -90,7 +90,7 @@ pnpm install -D tsup
 
 ## 8. Criar o arquivo do servidor
 
-```bash
+```console
 # cria o arquivo server.ts, ponto de entrada da aplicação
 # é aqui que o Fastify vai ser configurado e o servidor iniciado
 touch server.ts
@@ -128,14 +128,14 @@ server.listen(options, handler);
 
 ## 10. Rodar o servidor
 
-```bash
+```console
 # executa o server.ts direto, sem precisar compilar
 tsx server.ts
 ```
 
 Saída no terminal:
 
-```
+```text
 Server listen on http://127.0.0.1:3333
 ```
 
@@ -164,7 +164,7 @@ As rotas precisam ser registradas antes do `listen`, porque depois que o servido
 
 ## 12. Testar a rota
 
-```bash
+```console
 # para o servidor anterior (Ctrl + C) e roda de novo para carregar a rota
 tsx server.ts
 
@@ -177,7 +177,7 @@ curl http://localhost:3333
 
 No navegador, ao acessar `http://localhost:3333`, aparece:
 
-```
+```text
 Hello World!
 ```
 
@@ -185,7 +185,7 @@ Hello World!
 
 No terminal, a saída fica assim:
 
-```
+```text
 Server listen on http://127.0.0.1:3333   # servidor subiu, mensagem da função handler
 Request ID:  req-1                       # o navegador fez a requisição
 Request IP:  127.0.0.1

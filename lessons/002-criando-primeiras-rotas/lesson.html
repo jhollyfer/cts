@@ -56,6 +56,13 @@ code, pre, .number { font-family: var(--mono); font-variant-numeric: tabular-num
 code { font-size: .9em; overflow-wrap: anywhere; background: var(--subtle); padding: .12em .22em; border-radius: 4px }
 pre { background: #0f161e; color: #d9dfe5; border: 1px solid #0f161e; border-radius: 4px; padding: 15px; overflow-x: auto; line-height: 1.5 }
 pre code { background: none; padding: 0 }
+pre .syntax-comment { color: #a3afbd; font-style: italic }
+pre .syntax-command { color: #85d8ff; font-weight: 600 }
+pre .syntax-option, pre .syntax-keyword { color: #d4bcff }
+pre .syntax-string { color: #ffd096 }
+pre .syntax-number, pre .syntax-variable, pre code.language-text { color: #a8e8be }
+pre .syntax-key, pre .syntax-function { color: #85d8ff }
+pre .syntax-operator { color: #f5adcb }
 table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: .94rem }
 th, td { text-align: left; vertical-align: top; border: 1px solid var(--line); padding: 8px 10px; overflow-wrap: anywhere }
 th { background: var(--subtle); color: var(--ink); font-weight: 600 }
@@ -146,34 +153,34 @@ pre:focus-visible { outline-offset: 2px }
 <div class="key"><p>O cliente vai cadastrar Maria em <code>POST /users</code>. Um e-mail como <code>maria</code> cabe em um JSON, mas precisa ser rejeitado antes de entrar na lista. Nos passos abaixo, cada handler usa um schema Zod e <code>safeParse</code> para conferir os dados antes de trabalhar com eles.</p></div>
 <p>O laboratório acompanha o código e as respostas que você tinha ao final da aula 2. A aula 3 muda o ponto onde a validação roda e o formato dos erros. <a href="https://github.com/jhollyfer/cts/tree/9956f7fe9e4e5023d563965386b931564cc0c91d">Veja a implementação original no GitHub</a>.</p>
 <p>Para testar as rotas já montadas, use a branch <code>completo</code> e rode:</p>
-<pre><code class="language-bash">pnpm install --frozen-lockfile
-tsx server.ts
+<pre><code class="language-console"><span class="syntax-command">pnpm</span> install <span class="syntax-option">--frozen-lockfile</span>
+<span class="syntax-command">tsx</span> server.ts
 </code></pre>
 </section>
-<section class="step"><h2 class="section-title">1. Criar o arquivo de rotas</h2><pre><code class="language-bash"># cria o arquivo routes.ts, onde vão ficar as rotas da aplicação
-# separar as rotas do server.ts deixa o projeto mais organizado:
-# o server.ts só sobe o servidor e o routes.ts cuida das rotas
-touch routes.ts
+<section class="step"><h2 class="section-title">1. Criar o arquivo de rotas</h2><pre><code class="language-console"><span class="syntax-comment"># cria o arquivo routes.ts, onde vão ficar as rotas da aplicação
+</span><span class="syntax-comment"># separar as rotas do server.ts deixa o projeto mais organizado:
+</span><span class="syntax-comment"># o server.ts só sobe o servidor e o routes.ts cuida das rotas
+</span><span class="syntax-command">touch</span> routes.ts
 </code></pre></section>
-<section class="step"><h2 class="section-title">2. Instalar o Zod</h2><pre><code class="language-bash"># instala o Zod, biblioteca de validação de dados
-# usado para validar o que chega nas rotas (body, params, query)
-# e garantir que os dados têm o formato e o tipo certos
-# sem o -D porque a validação roda junto com o servidor em produção
-pnpm install zod
+<section class="step"><h2 class="section-title">2. Instalar o Zod</h2><pre><code class="language-console"><span class="syntax-comment"># instala o Zod, biblioteca de validação de dados
+</span><span class="syntax-comment"># usado para validar o que chega nas rotas (body, params, query)
+</span><span class="syntax-comment"># e garantir que os dados têm o formato e o tipo certos
+</span><span class="syntax-comment"># sem o -D porque a validação roda junto com o servidor em produção
+</span><span class="syntax-command">pnpm</span> install zod
 </code></pre></section>
 <section class="step"><h2 class="section-title">3. Ajustar o tsconfig.json</h2><p>O <code>tsconfig.json</code> gerado pelo <code>tsc --init</code> vem com opções bem rígidas e exige extensão <code>.js</code> nos imports. Substitua o conteúdo dele por uma configuração mínima:</p>
 <pre><code class="language-json">{
-  &quot;compilerOptions&quot;: {
-    &quot;target&quot;: &quot;ESNext&quot;,
-    &quot;module&quot;: &quot;ESNext&quot;,
-    &quot;moduleResolution&quot;: &quot;bundler&quot;,
-    &quot;lib&quot;: [&quot;ESNext&quot;],
-    &quot;types&quot;: [&quot;node&quot;],
-    &quot;rootDir&quot;: &quot;./&quot;,
-    &quot;outDir&quot;: &quot;./dist&quot;,
-    &quot;strict&quot;: true,
-    &quot;esModuleInterop&quot;: true,
-    &quot;skipLibCheck&quot;: true
+  <span class="syntax-key">"compilerOptions"</span>: {
+    <span class="syntax-key">"target"</span>: <span class="syntax-string">"ESNext"</span>,
+    <span class="syntax-key">"module"</span>: <span class="syntax-string">"ESNext"</span>,
+    <span class="syntax-key">"moduleResolution"</span>: <span class="syntax-string">"bundler"</span>,
+    <span class="syntax-key">"lib"</span>: [<span class="syntax-string">"ESNext"</span>],
+    <span class="syntax-key">"types"</span>: [<span class="syntax-string">"node"</span>],
+    <span class="syntax-key">"rootDir"</span>: <span class="syntax-string">"./"</span>,
+    <span class="syntax-key">"outDir"</span>: <span class="syntax-string">"./dist"</span>,
+    <span class="syntax-key">"strict"</span>: <span class="syntax-keyword">true</span>,
+    <span class="syntax-key">"esModuleInterop"</span>: <span class="syntax-keyword">true</span>,
+    <span class="syntax-key">"skipLibCheck"</span>: <span class="syntax-keyword">true</span>
   }
 }
 </code></pre>
@@ -191,529 +198,529 @@ pnpm install zod
 <li><code>skipLibCheck</code>: não checa os tipos dentro do <code>node_modules</code>, o que deixa a checagem mais rápida.</li>
 </ul></section>
 <section class="step"><h2 class="section-title">4. Imports, tipos e &quot;banco de dados&quot;</h2><p>Início do <code>routes.ts</code>:</p>
-<pre><code class="language-ts">// importa só os tipos do Fastify (não precisa importar a função fastify aqui)
-import type { FastifyInstance, FastifyReply, FastifyRequest } from &quot;fastify&quot;;
+<pre><code class="language-ts"><span class="syntax-comment">// importa só os tipos do Fastify (não precisa importar a função fastify aqui)</span>
+<span class="syntax-keyword">import</span> <span class="syntax-keyword">type</span> { FastifyInstance, FastifyReply, FastifyRequest } <span class="syntax-keyword">from</span> <span class="syntax-string">"fastify"</span>;
 
-// gera IDs únicos (UUID) usando o módulo nativo do Node
-import { randomUUID } from &quot;node:crypto&quot;;
+<span class="syntax-comment">// gera IDs únicos (UUID) usando o módulo nativo do Node</span>
+<span class="syntax-keyword">import</span> { randomUUID } <span class="syntax-keyword">from</span> <span class="syntax-string">"node:crypto"</span>;
 
-// biblioteca de validação
-import { z } from &quot;zod&quot;;
+<span class="syntax-comment">// biblioteca de validação</span>
+<span class="syntax-keyword">import</span> { z } <span class="syntax-keyword">from</span> <span class="syntax-string">"zod"</span>;
 
-// formato de um usuário
-type User = {
-  id: string;
-  name: string;
-  email: string;
-  role: &quot;OWNER&quot; | &quot;CLIENT&quot; | &quot;MANAGER&quot;; // só aceita um desses três valores
+<span class="syntax-comment">// formato de um usuário</span>
+<span class="syntax-keyword">type</span> User <span class="syntax-operator">=</span> {
+  id<span class="syntax-operator">:</span> <span class="syntax-keyword">string</span>;
+  name<span class="syntax-operator">:</span> <span class="syntax-keyword">string</span>;
+  email<span class="syntax-operator">:</span> <span class="syntax-keyword">string</span>;
+  role<span class="syntax-operator">:</span> <span class="syntax-string">"OWNER"</span> <span class="syntax-operator">|</span> <span class="syntax-string">"CLIENT"</span> <span class="syntax-operator">|</span> <span class="syntax-string">"MANAGER"</span>; <span class="syntax-comment">// só aceita um desses três valores</span>
 };
 
-// apelidos mais curtos para os tipos de requisição e resposta
-type Request = FastifyRequest;
-type Response = FastifyReply;
+<span class="syntax-comment">// apelidos mais curtos para os tipos de requisição e resposta</span>
+<span class="syntax-keyword">type</span> Request <span class="syntax-operator">=</span> FastifyRequest;
+<span class="syntax-keyword">type</span> Response <span class="syntax-operator">=</span> FastifyReply;
 
-// &quot;banco de dados&quot; em memória: uma lista de usuários
-// os dados somem toda vez que o servidor reinicia
-let users: User[] = [];
+<span class="syntax-comment">// "banco de dados" em memória: uma lista de usuários</span>
+<span class="syntax-comment">// os dados somem toda vez que o servidor reinicia</span>
+<span class="syntax-keyword">let</span> users<span class="syntax-operator">:</span> <span class="syntax-keyword">User</span>[] <span class="syntax-operator">=</span> [];
 </code></pre></section>
-<section class="step"><h2 class="section-title">5. Criar usuário (POST /users)</h2><pre><code class="language-ts">// regras de validação do corpo da requisição de criação
-const CreateUserPayloadSchema = z.object({
-  name: z.string({
-    error: &quot;O campo nome é obrigatório.&quot;, // mensagem se não vier ou não for texto
+<section class="step"><h2 class="section-title">5. Criar usuário (POST /users)</h2><pre><code class="language-ts"><span class="syntax-comment">// regras de validação do corpo da requisição de criação</span>
+<span class="syntax-keyword">const</span> CreateUserPayloadSchema <span class="syntax-operator">=</span> z.object({
+  name<span class="syntax-operator">:</span> <span class="syntax-keyword">z.string</span>({
+    error<span class="syntax-operator">:</span> <span class="syntax-string">"O campo nome é obrigatório."</span>, <span class="syntax-comment">// mensagem se não vier ou não for texto</span>
   }),
-  email: z.email({
-    error: &quot;O campo e-mail é obrigatório&quot;, // mensagem se não vier ou não for e-mail válido
+  email<span class="syntax-operator">:</span> <span class="syntax-keyword">z.email</span>({
+    error<span class="syntax-operator">:</span> <span class="syntax-string">"O campo e-mail é obrigatório"</span>, <span class="syntax-comment">// mensagem se não vier ou não for e-mail válido</span>
   }),
-  role: z.enum([&quot;CLIENT&quot;, &quot;OWNER&quot;, &quot;MANAGER&quot;]), // só aceita esses valores
+  role<span class="syntax-operator">:</span> <span class="syntax-keyword">z.enum</span>([<span class="syntax-string">"CLIENT"</span>, <span class="syntax-string">"OWNER"</span>, <span class="syntax-string">"MANAGER"</span>]), <span class="syntax-comment">// só aceita esses valores</span>
 });
 
-async function CreateUserHandler(request: Request, response: Response) {
-  // valida o body sem lançar erro: retorna { success, data } ou { success, error }
-  const payload = CreateUserPayloadSchema.safeParse(request.body);
+<span class="syntax-keyword">async</span> <span class="syntax-keyword">function</span> CreateUserHandler(request<span class="syntax-operator">:</span> <span class="syntax-keyword">Request</span>, response<span class="syntax-operator">:</span> <span class="syntax-keyword">Response</span>) {
+  <span class="syntax-comment">// valida o body sem lançar erro: retorna { success, data } ou { success, error }</span>
+  <span class="syntax-keyword">const</span> payload <span class="syntax-operator">=</span> CreateUserPayloadSchema.safeParse(request.body);
 
-  // se a validação falhou, responde com os erros encontrados
-  if (!payload.success)
-    return response.status(400).send({
-      status: 400,
-      code: &quot;INVALID_PAYLOAD&quot;,
-      cause: payload.error.issues, // lista com cada campo que deu erro
+  <span class="syntax-comment">// se a validação falhou, responde com os erros encontrados</span>
+  <span class="syntax-keyword">if</span> (<span class="syntax-operator">!</span>payload.success)
+    <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">400</span>).send({
+      status<span class="syntax-operator">:</span> <span class="syntax-keyword">400</span>,
+      code<span class="syntax-operator">:</span> <span class="syntax-string">"INVALID_PAYLOAD"</span>,
+      cause<span class="syntax-operator">:</span> <span class="syntax-keyword">payload.error.issues</span>, <span class="syntax-comment">// lista com cada campo que deu erro</span>
     });
 
-  // gera um id e monta o usuário com os dados validados
-  const id = randomUUID();
-  const created: User = { ...payload.data, id };
+  <span class="syntax-comment">// gera um id e monta o usuário com os dados validados</span>
+  <span class="syntax-keyword">const</span> id <span class="syntax-operator">=</span> randomUUID();
+  <span class="syntax-keyword">const</span> created<span class="syntax-operator">:</span> <span class="syntax-keyword">User</span> <span class="syntax-operator">=</span> { ...payload.data, id };
 
-  // salva na lista
+  <span class="syntax-comment">// salva na lista</span>
   users.push(created);
 
-  // 201 = criado com sucesso, devolve o usuário criado
-  return response.status(201).send(created);
+  <span class="syntax-comment">// 201 = criado com sucesso, devolve o usuário criado</span>
+  <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">201</span>).send(created);
 }
 </code></pre></section>
-<section class="step"><h2 class="section-title">6. Listar usuários (GET /users)</h2><pre><code class="language-ts">async function FindManyUserHandler(request: Request, response: Response) {
-  // devolve a lista inteira (status 200 é o padrão)
-  return response.send(users);
+<section class="step"><h2 class="section-title">6. Listar usuários (GET /users)</h2><pre><code class="language-ts"><span class="syntax-keyword">async</span> <span class="syntax-keyword">function</span> FindManyUserHandler(request<span class="syntax-operator">:</span> <span class="syntax-keyword">Request</span>, response<span class="syntax-operator">:</span> <span class="syntax-keyword">Response</span>) {
+  <span class="syntax-comment">// devolve a lista inteira (status 200 é o padrão)</span>
+  <span class="syntax-keyword">return</span> response.send(users);
 }
 </code></pre></section>
-<section class="step"><h2 class="section-title">7. Buscar usuário por id (GET /users/:id)</h2><pre><code class="language-ts">// regras de validação dos parâmetros da URL (o :id)
-const FindUserParamSchema = z.object({
-  id: z.string(),
+<section class="step"><h2 class="section-title">7. Buscar usuário por id (GET /users/:id)</h2><pre><code class="language-ts"><span class="syntax-comment">// regras de validação dos parâmetros da URL (o :id)</span>
+<span class="syntax-keyword">const</span> FindUserParamSchema <span class="syntax-operator">=</span> z.object({
+  id<span class="syntax-operator">:</span> <span class="syntax-keyword">z.string</span>(),
 });
 
-async function FindUserByIdHandler(request: Request, response: Response) {
-  // valida os parâmetros da URL
-  const params = FindUserParamSchema.safeParse(request.params);
+<span class="syntax-keyword">async</span> <span class="syntax-keyword">function</span> FindUserByIdHandler(request<span class="syntax-operator">:</span> <span class="syntax-keyword">Request</span>, response<span class="syntax-operator">:</span> <span class="syntax-keyword">Response</span>) {
+  <span class="syntax-comment">// valida os parâmetros da URL</span>
+  <span class="syntax-keyword">const</span> params <span class="syntax-operator">=</span> FindUserParamSchema.safeParse(request.params);
 
-  if (!params.success)
-    return response.status(400).send({
-      status: 400,
-      code: &quot;INVALID_PARAMETER&quot;,
-      cause: params.error.issues,
+  <span class="syntax-keyword">if</span> (<span class="syntax-operator">!</span>params.success)
+    <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">400</span>).send({
+      status<span class="syntax-operator">:</span> <span class="syntax-keyword">400</span>,
+      code<span class="syntax-operator">:</span> <span class="syntax-string">"INVALID_PARAMETER"</span>,
+      cause<span class="syntax-operator">:</span> <span class="syntax-keyword">params.error.issues</span>,
     });
 
-  // procura o usuário pelo id
-  const exist = users.find((u) =&gt; u.id === params.data.id);
+  <span class="syntax-comment">// procura o usuário pelo id</span>
+  <span class="syntax-keyword">const</span> exist <span class="syntax-operator">=</span> users.find((u) =&gt; u.id <span class="syntax-operator">===</span> params.data.id);
 
-  // se não achou, responde 404
-  if (!exist)
-    return response.status(404).send({
-      status: 404,
-      code: &quot;NOT_FOUND&quot;,
-      cause: &quot;User not found&quot;,
+  <span class="syntax-comment">// se não achou, responde 404</span>
+  <span class="syntax-keyword">if</span> (<span class="syntax-operator">!</span>exist)
+    <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">404</span>).send({
+      status<span class="syntax-operator">:</span> <span class="syntax-keyword">404</span>,
+      code<span class="syntax-operator">:</span> <span class="syntax-string">"NOT_FOUND"</span>,
+      cause<span class="syntax-operator">:</span> <span class="syntax-string">"User not found"</span>,
     });
 
-  // achou, devolve o usuário
-  return response.status(200).send(exist);
+  <span class="syntax-comment">// achou, devolve o usuário</span>
+  <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">200</span>).send(exist);
 }
 </code></pre></section>
-<section class="step"><h2 class="section-title">8. Atualizar usuário (PATCH /users/:id)</h2><pre><code class="language-ts">// mesmas regras do create, mas todos os campos são opcionais
-// (no PATCH o cliente manda só o que quer alterar)
-const UpdateUserPayloadSchema = z.object({
-  name: z
-    .string({
-      error: &quot;O campo nome é obrigatório.&quot;,
+<section class="step"><h2 class="section-title">8. Atualizar usuário (PATCH /users/:id)</h2><pre><code class="language-ts"><span class="syntax-comment">// mesmas regras do create, mas todos os campos são opcionais</span>
+<span class="syntax-comment">// (no PATCH o cliente manda só o que quer alterar)</span>
+<span class="syntax-keyword">const</span> UpdateUserPayloadSchema <span class="syntax-operator">=</span> z.object({
+  name<span class="syntax-operator">:</span> <span class="syntax-keyword">z</span>
+    .<span class="syntax-keyword">string</span>({
+      error<span class="syntax-operator">:</span> <span class="syntax-string">"O campo nome é obrigatório."</span>,
     })
     .optional(),
-  email: z
+  email<span class="syntax-operator">:</span> <span class="syntax-keyword">z</span>
     .email({
-      error: &quot;O campo e-mail é obrigatório&quot;,
+      error<span class="syntax-operator">:</span> <span class="syntax-string">"O campo e-mail é obrigatório"</span>,
     })
     .optional(),
-  role: z.enum([&quot;CLIENT&quot;, &quot;OWNER&quot;, &quot;MANAGER&quot;]).optional(),
+  role<span class="syntax-operator">:</span> <span class="syntax-keyword">z.enum</span>([<span class="syntax-string">"CLIENT"</span>, <span class="syntax-string">"OWNER"</span>, <span class="syntax-string">"MANAGER"</span>]).optional(),
 });
 
-async function UpdateUserHandler(request: Request, response: Response) {
-  // valida o id da URL e o body ao mesmo tempo
-  const params = FindUserParamSchema.safeParse(request.params);
-  const payload = UpdateUserPayloadSchema.safeParse(request.body);
+<span class="syntax-keyword">async</span> <span class="syntax-keyword">function</span> UpdateUserHandler(request<span class="syntax-operator">:</span> <span class="syntax-keyword">Request</span>, response<span class="syntax-operator">:</span> <span class="syntax-keyword">Response</span>) {
+  <span class="syntax-comment">// valida o id da URL e o body ao mesmo tempo</span>
+  <span class="syntax-keyword">const</span> params <span class="syntax-operator">=</span> FindUserParamSchema.safeParse(request.params);
+  <span class="syntax-keyword">const</span> payload <span class="syntax-operator">=</span> UpdateUserPayloadSchema.safeParse(request.body);
 
-  // se o id da URL for inválido, responde com erro de parâmetro
-  if (!params.success)
-    return response.status(400).send({
-      status: 400,
-      code: &quot;INVALID_PARAMETER&quot;,
-      cause: params.error.issues,
+  <span class="syntax-comment">// se o id da URL for inválido, responde com erro de parâmetro</span>
+  <span class="syntax-keyword">if</span> (<span class="syntax-operator">!</span>params.success)
+    <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">400</span>).send({
+      status<span class="syntax-operator">:</span> <span class="syntax-keyword">400</span>,
+      code<span class="syntax-operator">:</span> <span class="syntax-string">"INVALID_PARAMETER"</span>,
+      cause<span class="syntax-operator">:</span> <span class="syntax-keyword">params.error.issues</span>,
     });
 
-  // se o body for inválido, responde com erro de payload
-  if (!payload.success)
-    return response.status(400).send({
-      status: 400,
-      code: &quot;INVALID_PAYLOAD&quot;,
-      cause: payload.error.issues,
+  <span class="syntax-comment">// se o body for inválido, responde com erro de payload</span>
+  <span class="syntax-keyword">if</span> (<span class="syntax-operator">!</span>payload.success)
+    <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">400</span>).send({
+      status<span class="syntax-operator">:</span> <span class="syntax-keyword">400</span>,
+      code<span class="syntax-operator">:</span> <span class="syntax-string">"INVALID_PAYLOAD"</span>,
+      cause<span class="syntax-operator">:</span> <span class="syntax-keyword">payload.error.issues</span>,
     });
 
-  // procura o usuário pelo id
-  const exist = users.find((u) =&gt; u.id === params.data.id);
+  <span class="syntax-comment">// procura o usuário pelo id</span>
+  <span class="syntax-keyword">const</span> exist <span class="syntax-operator">=</span> users.find((u) =&gt; u.id <span class="syntax-operator">===</span> params.data.id);
 
-  if (!exist)
-    return response.status(404).send({
-      status: 404,
-      code: &quot;NOT_FOUND&quot;,
-      cause: &quot;User not found&quot;,
+  <span class="syntax-keyword">if</span> (<span class="syntax-operator">!</span>exist)
+    <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">404</span>).send({
+      status<span class="syntax-operator">:</span> <span class="syntax-keyword">404</span>,
+      code<span class="syntax-operator">:</span> <span class="syntax-string">"NOT_FOUND"</span>,
+      cause<span class="syntax-operator">:</span> <span class="syntax-string">"User not found"</span>,
     });
 
-  // monta o usuário atualizado campo a campo:
-  // se o campo veio no body usa o novo, se não veio (??) mantém o antigo
-  const updated: User = {
+  <span class="syntax-comment">// monta o usuário atualizado campo a campo:</span>
+  <span class="syntax-comment">// se o campo veio no body usa o novo, se não veio (??) mantém o antigo</span>
+  <span class="syntax-keyword">const</span> updated<span class="syntax-operator">:</span> <span class="syntax-keyword">User</span> <span class="syntax-operator">=</span> {
     ...exist,
-    name: payload.data.name ?? exist.name,
-    email: payload.data.email ?? exist.email,
-    role: payload.data.role ?? exist.role,
+    name<span class="syntax-operator">:</span> <span class="syntax-keyword">payload.data.name</span> <span class="syntax-operator">??</span> exist.name,
+    email<span class="syntax-operator">:</span> <span class="syntax-keyword">payload.data.email</span> <span class="syntax-operator">??</span> exist.email,
+    role<span class="syntax-operator">:</span> <span class="syntax-keyword">payload.data.role</span> <span class="syntax-operator">??</span> exist.role,
   };
 
-  // recria a lista trocando só o usuário atualizado
-  users = users.map((u) =&gt; (u.id === updated.id ? updated : u));
+  <span class="syntax-comment">// recria a lista trocando só o usuário atualizado</span>
+  users <span class="syntax-operator">=</span> users.map((u) =&gt; (u.id <span class="syntax-operator">===</span> updated.id <span class="syntax-operator">?</span> updated <span class="syntax-operator">:</span> <span class="syntax-keyword">u</span>));
 
-  return response.status(200).send(updated);
+  <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">200</span>).send(updated);
 }
 </code></pre></section>
-<section class="step"><h2 class="section-title">9. Deletar usuário (DELETE /users/:id)</h2><pre><code class="language-ts">async function DeleteUserHandler(request: Request, response: Response) {
-  const params = FindUserParamSchema.safeParse(request.params);
+<section class="step"><h2 class="section-title">9. Deletar usuário (DELETE /users/:id)</h2><pre><code class="language-ts"><span class="syntax-keyword">async</span> <span class="syntax-keyword">function</span> DeleteUserHandler(request<span class="syntax-operator">:</span> <span class="syntax-keyword">Request</span>, response<span class="syntax-operator">:</span> <span class="syntax-keyword">Response</span>) {
+  <span class="syntax-keyword">const</span> params <span class="syntax-operator">=</span> FindUserParamSchema.safeParse(request.params);
 
-  if (!params.success)
-    return response.status(400).send({
-      status: 400,
-      code: &quot;INVALID_PARAMETER&quot;,
-      cause: params.error.issues,
+  <span class="syntax-keyword">if</span> (<span class="syntax-operator">!</span>params.success)
+    <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">400</span>).send({
+      status<span class="syntax-operator">:</span> <span class="syntax-keyword">400</span>,
+      code<span class="syntax-operator">:</span> <span class="syntax-string">"INVALID_PARAMETER"</span>,
+      cause<span class="syntax-operator">:</span> <span class="syntax-keyword">params.error.issues</span>,
     });
 
-  const exist = users.find((u) =&gt; u.id === params.data.id);
+  <span class="syntax-keyword">const</span> exist <span class="syntax-operator">=</span> users.find((u) =&gt; u.id <span class="syntax-operator">===</span> params.data.id);
 
-  if (!exist)
-    return response.status(404).send({
-      status: 404,
-      code: &quot;NOT_FOUND&quot;,
-      cause: &quot;User not found&quot;,
+  <span class="syntax-keyword">if</span> (<span class="syntax-operator">!</span>exist)
+    <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">404</span>).send({
+      status<span class="syntax-operator">:</span> <span class="syntax-keyword">404</span>,
+      code<span class="syntax-operator">:</span> <span class="syntax-string">"NOT_FOUND"</span>,
+      cause<span class="syntax-operator">:</span> <span class="syntax-string">"User not found"</span>,
     });
 
-  // recria a lista sem o usuário removido
-  users = users.filter((u) =&gt; u.id !== params.data.id);
+  <span class="syntax-comment">// recria a lista sem o usuário removido</span>
+  users <span class="syntax-operator">=</span> users.filter((u) =&gt; u.id <span class="syntax-operator">!==</span> params.data.id);
 
-  // 204 = deu certo e não tem conteúdo para devolver
-  return response.status(204).send();
+  <span class="syntax-comment">// 204 = deu certo e não tem conteúdo para devolver</span>
+  <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">204</span>).send();
 }
 </code></pre></section>
-<section class="step"><h2 class="section-title">10. Agrupar as rotas</h2><pre><code class="language-ts">// função que registra todas as rotas de usuário no servidor
-// o Fastify chama ela passando a instância do servidor
-export async function UserRoutes(route: FastifyInstance) {
-  route.post(&quot;/users&quot;, CreateUserHandler); // criar
-  route.get(&quot;/users&quot;, FindManyUserHandler); // listar
-  route.get(&quot;/users/:id&quot;, FindUserByIdHandler); // buscar por id
-  route.patch(&quot;/users/:id&quot;, UpdateUserHandler); // atualizar
-  route.delete(&quot;/users/:id&quot;, DeleteUserHandler); // deletar
+<section class="step"><h2 class="section-title">10. Agrupar as rotas</h2><pre><code class="language-ts"><span class="syntax-comment">// função que registra todas as rotas de usuário no servidor</span>
+<span class="syntax-comment">// o Fastify chama ela passando a instância do servidor</span>
+<span class="syntax-keyword">export</span> <span class="syntax-keyword">async</span> <span class="syntax-keyword">function</span> UserRoutes(route<span class="syntax-operator">:</span> <span class="syntax-keyword">FastifyInstance</span>) {
+  route.post(<span class="syntax-string">"/users"</span>, CreateUserHandler); <span class="syntax-comment">// criar</span>
+  route.get(<span class="syntax-string">"/users"</span>, FindManyUserHandler); <span class="syntax-comment">// listar</span>
+  route.get(<span class="syntax-string">"/users/:id"</span>, FindUserByIdHandler); <span class="syntax-comment">// buscar por id</span>
+  route.patch(<span class="syntax-string">"/users/:id"</span>, UpdateUserHandler); <span class="syntax-comment">// atualizar</span>
+  route.<span class="syntax-operator">delete</span>(<span class="syntax-string">"/users/:id"</span>, DeleteUserHandler); <span class="syntax-comment">// deletar</span>
 }
 </code></pre></section>
 <section class="step"><h2 class="section-title">11. Registrar as rotas no server.ts</h2><p>No <code>server.ts</code>, importe as rotas e registre <strong>antes</strong> do <code>server.listen(...)</code>:</p>
-<pre><code class="language-ts">// importa o grupo de rotas de usuário
-import { UserRoutes } from &quot;./routes&quot;;
+<pre><code class="language-ts"><span class="syntax-comment">// importa o grupo de rotas de usuário</span>
+<span class="syntax-keyword">import</span> { UserRoutes } <span class="syntax-keyword">from</span> <span class="syntax-string">"./routes"</span>;
 
-// registra as rotas no servidor
+<span class="syntax-comment">// registra as rotas no servidor</span>
 server.register(UserRoutes);
 </code></pre></section>
-<section class="step"><h2 class="section-title">12. Testar: criar usuário</h2><pre><code class="language-bash">curl -X POST http://localhost:3333/users \
-  -H &quot;Content-Type: application/json&quot; \
-  -d '{&quot;name&quot;: &quot;Maria&quot;, &quot;email&quot;: &quot;maria@email.com&quot;, &quot;role&quot;: &quot;CLIENT&quot;}'
+<section class="step"><h2 class="section-title">12. Testar: criar usuário</h2><pre><code class="language-console"><span class="syntax-command">curl</span> <span class="syntax-option">-X</span> POST http://localhost:3333/users <span class="syntax-string">\
+</span>  <span class="syntax-option">-H</span> <span class="syntax-string">"Content-Type: application/json"</span> <span class="syntax-string">\
+</span>  <span class="syntax-option">-d</span> <span class="syntax-string">'{"name": "Maria", "email": "maria@email.com", "role": "CLIENT"}'</span>
 </code></pre>
 <p>Resposta de sucesso com status <code>201</code>.</p>
 <pre><code class="language-json">{
-  &quot;name&quot;: &quot;Maria&quot;,
-  &quot;email&quot;: &quot;maria@email.com&quot;,
-  &quot;role&quot;: &quot;CLIENT&quot;,
-  &quot;id&quot;: &quot;e7f20e26-9211-497b-ab45-894e302e8019&quot;
+  <span class="syntax-key">"name"</span>: <span class="syntax-string">"Maria"</span>,
+  <span class="syntax-key">"email"</span>: <span class="syntax-string">"maria@email.com"</span>,
+  <span class="syntax-key">"role"</span>: <span class="syntax-string">"CLIENT"</span>,
+  <span class="syntax-key">"id"</span>: <span class="syntax-string">"e7f20e26-9211-497b-ab45-894e302e8019"</span>
 }
 </code></pre>
 <p>O <code>id</code> é gerado na hora, então cada usuário criado recebe um diferente.</p>
 <p>Erro: body vazio (status <code>400</code>):</p>
-<pre><code class="language-bash">curl -X POST http://localhost:3333/users \
-  -H &quot;Content-Type: application/json&quot; \
-  -d '{}'
+<pre><code class="language-console"><span class="syntax-command">curl</span> <span class="syntax-option">-X</span> POST http://localhost:3333/users <span class="syntax-string">\
+</span>  <span class="syntax-option">-H</span> <span class="syntax-string">"Content-Type: application/json"</span> <span class="syntax-string">\
+</span>  <span class="syntax-option">-d</span> <span class="syntax-string">'{}'</span>
 </code></pre>
 <pre><code class="language-json">{
-  &quot;status&quot;: 400,
-  &quot;code&quot;: &quot;INVALID_PAYLOAD&quot;,
-  &quot;cause&quot;: [
+  <span class="syntax-key">"status"</span>: <span class="syntax-number">400</span>,
+  <span class="syntax-key">"code"</span>: <span class="syntax-string">"INVALID_PAYLOAD"</span>,
+  <span class="syntax-key">"cause"</span>: [
     {
-      &quot;expected&quot;: &quot;string&quot;,
-      &quot;code&quot;: &quot;invalid_type&quot;,
-      &quot;path&quot;: [&quot;name&quot;],
-      &quot;message&quot;: &quot;O campo nome é obrigatório.&quot;
+      <span class="syntax-key">"expected"</span>: <span class="syntax-string">"string"</span>,
+      <span class="syntax-key">"code"</span>: <span class="syntax-string">"invalid_type"</span>,
+      <span class="syntax-key">"path"</span>: [<span class="syntax-string">"name"</span>],
+      <span class="syntax-key">"message"</span>: <span class="syntax-string">"O campo nome é obrigatório."</span>
     },
     {
-      &quot;expected&quot;: &quot;string&quot;,
-      &quot;code&quot;: &quot;invalid_type&quot;,
-      &quot;path&quot;: [&quot;email&quot;],
-      &quot;message&quot;: &quot;O campo e-mail é obrigatório&quot;
+      <span class="syntax-key">"expected"</span>: <span class="syntax-string">"string"</span>,
+      <span class="syntax-key">"code"</span>: <span class="syntax-string">"invalid_type"</span>,
+      <span class="syntax-key">"path"</span>: [<span class="syntax-string">"email"</span>],
+      <span class="syntax-key">"message"</span>: <span class="syntax-string">"O campo e-mail é obrigatório"</span>
     },
     {
-      &quot;code&quot;: &quot;invalid_value&quot;,
-      &quot;values&quot;: [&quot;CLIENT&quot;, &quot;OWNER&quot;, &quot;MANAGER&quot;],
-      &quot;path&quot;: [&quot;role&quot;],
-      &quot;message&quot;: &quot;Invalid option: expected one of \&quot;CLIENT\&quot;|\&quot;OWNER\&quot;|\&quot;MANAGER\&quot;&quot;
+      <span class="syntax-key">"code"</span>: <span class="syntax-string">"invalid_value"</span>,
+      <span class="syntax-key">"values"</span>: [<span class="syntax-string">"CLIENT"</span>, <span class="syntax-string">"OWNER"</span>, <span class="syntax-string">"MANAGER"</span>],
+      <span class="syntax-key">"path"</span>: [<span class="syntax-string">"role"</span>],
+      <span class="syntax-key">"message"</span>: <span class="syntax-string">"Invalid option: expected one of \"CLIENT\"|\"OWNER\"|\"MANAGER\""</span>
     }
   ]
 }
 </code></pre>
 <p>Cada item do <code>cause</code> é um campo com problema: o <code>path</code> diz qual campo e o <code>message</code> diz o motivo. O <code>role</code> sai com a mensagem padrão do Zod, em inglês, porque não tem <code>error</code> personalizado no schema.</p></section>
 <section class="step"><h2 class="section-title">13. Testar: atualizar usuário</h2><p>Use o <code>id</code> retornado na criação:</p>
-<pre><code class="language-bash">curl -X PATCH http://localhost:3333/users/e7f20e26-9211-497b-ab45-894e302e8019 \
-  -H &quot;Content-Type: application/json&quot; \
-  -d '{&quot;name&quot;: &quot;Maria Souza&quot;, &quot;role&quot;: &quot;MANAGER&quot;}'
+<pre><code class="language-console"><span class="syntax-command">curl</span> <span class="syntax-option">-X</span> PATCH http://localhost:3333/users/e7f20e26-9211-497b-ab45-894e302e8019 <span class="syntax-string">\
+</span>  <span class="syntax-option">-H</span> <span class="syntax-string">"Content-Type: application/json"</span> <span class="syntax-string">\
+</span>  <span class="syntax-option">-d</span> <span class="syntax-string">'{"name": "Maria Souza", "role": "MANAGER"}'</span>
 </code></pre>
 <p>Resposta de sucesso com status <code>200</code>.</p>
 <pre><code class="language-json">{
-  &quot;name&quot;: &quot;Maria Souza&quot;,
-  &quot;email&quot;: &quot;maria@email.com&quot;,
-  &quot;role&quot;: &quot;MANAGER&quot;,
-  &quot;id&quot;: &quot;e7f20e26-9211-497b-ab45-894e302e8019&quot;
+  <span class="syntax-key">"name"</span>: <span class="syntax-string">"Maria Souza"</span>,
+  <span class="syntax-key">"email"</span>: <span class="syntax-string">"maria@email.com"</span>,
+  <span class="syntax-key">"role"</span>: <span class="syntax-string">"MANAGER"</span>,
+  <span class="syntax-key">"id"</span>: <span class="syntax-string">"e7f20e26-9211-497b-ab45-894e302e8019"</span>
 }
 </code></pre>
 <p>Só o <code>name</code> e o <code>role</code> mudaram. O <code>email</code> continua o mesmo porque não foi enviado.</p>
 <p>Erro: e-mail inválido (status <code>400</code>):</p>
-<pre><code class="language-bash">curl -X PATCH http://localhost:3333/users/e7f20e26-9211-497b-ab45-894e302e8019 \
-  -H &quot;Content-Type: application/json&quot; \
-  -d '{&quot;email&quot;: &quot;maria&quot;}'
+<pre><code class="language-console"><span class="syntax-command">curl</span> <span class="syntax-option">-X</span> PATCH http://localhost:3333/users/e7f20e26-9211-497b-ab45-894e302e8019 <span class="syntax-string">\
+</span>  <span class="syntax-option">-H</span> <span class="syntax-string">"Content-Type: application/json"</span> <span class="syntax-string">\
+</span>  <span class="syntax-option">-d</span> <span class="syntax-string">'{"email": "maria"}'</span>
 </code></pre>
 <pre><code class="language-json">{
-  &quot;status&quot;: 400,
-  &quot;code&quot;: &quot;INVALID_PAYLOAD&quot;,
-  &quot;cause&quot;: [
+  <span class="syntax-key">"status"</span>: <span class="syntax-number">400</span>,
+  <span class="syntax-key">"code"</span>: <span class="syntax-string">"INVALID_PAYLOAD"</span>,
+  <span class="syntax-key">"cause"</span>: [
     {
-      &quot;origin&quot;: &quot;string&quot;,
-      &quot;code&quot;: &quot;invalid_format&quot;,
-      &quot;format&quot;: &quot;email&quot;,
-      &quot;pattern&quot;: &quot;/^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$/&quot;,
-      &quot;path&quot;: [&quot;email&quot;],
-      &quot;message&quot;: &quot;O campo e-mail é obrigatório&quot;
+      <span class="syntax-key">"origin"</span>: <span class="syntax-string">"string"</span>,
+      <span class="syntax-key">"code"</span>: <span class="syntax-string">"invalid_format"</span>,
+      <span class="syntax-key">"format"</span>: <span class="syntax-string">"email"</span>,
+      <span class="syntax-key">"pattern"</span>: <span class="syntax-string">"/^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$/"</span>,
+      <span class="syntax-key">"path"</span>: [<span class="syntax-string">"email"</span>],
+      <span class="syntax-key">"message"</span>: <span class="syntax-string">"O campo e-mail é obrigatório"</span>
     }
   ]
 }
 </code></pre>
 <p>O <code>pattern</code> é a regex que o Zod usa para validar e-mail.</p>
 <p>Erro: usuário não existe (status <code>404</code>):</p>
-<pre><code class="language-bash">curl -X PATCH http://localhost:3333/users/b4a1000a-5a10-4633-8a00-7d5821abaca7 \
-  -H &quot;Content-Type: application/json&quot; \
-  -d '{&quot;name&quot;: &quot;Maria&quot;}'
+<pre><code class="language-console"><span class="syntax-command">curl</span> <span class="syntax-option">-X</span> PATCH http://localhost:3333/users/b4a1000a-5a10-4633-8a00-7d5821abaca7 <span class="syntax-string">\
+</span>  <span class="syntax-option">-H</span> <span class="syntax-string">"Content-Type: application/json"</span> <span class="syntax-string">\
+</span>  <span class="syntax-option">-d</span> <span class="syntax-string">'{"name": "Maria"}'</span>
 </code></pre>
 <pre><code class="language-json">{
-  &quot;status&quot;: 404,
-  &quot;code&quot;: &quot;NOT_FOUND&quot;,
-  &quot;cause&quot;: &quot;User not found&quot;
+  <span class="syntax-key">"status"</span>: <span class="syntax-number">404</span>,
+  <span class="syntax-key">"code"</span>: <span class="syntax-string">"NOT_FOUND"</span>,
+  <span class="syntax-key">"cause"</span>: <span class="syntax-string">"User not found"</span>
 }
 </code></pre></section>
-<section class="step"><h2 class="section-title">14. routes.ts completo</h2><pre><code class="language-ts">// importa só os tipos do Fastify (não precisa importar a função fastify aqui)
-import type { FastifyInstance, FastifyReply, FastifyRequest } from &quot;fastify&quot;;
+<section class="step"><h2 class="section-title">14. routes.ts completo</h2><pre><code class="language-ts"><span class="syntax-comment">// importa só os tipos do Fastify (não precisa importar a função fastify aqui)</span>
+<span class="syntax-keyword">import</span> <span class="syntax-keyword">type</span> { FastifyInstance, FastifyReply, FastifyRequest } <span class="syntax-keyword">from</span> <span class="syntax-string">"fastify"</span>;
 
-// gera IDs únicos (UUID) usando o módulo nativo do Node
-import { randomUUID } from &quot;node:crypto&quot;;
+<span class="syntax-comment">// gera IDs únicos (UUID) usando o módulo nativo do Node</span>
+<span class="syntax-keyword">import</span> { randomUUID } <span class="syntax-keyword">from</span> <span class="syntax-string">"node:crypto"</span>;
 
-// biblioteca de validação
-import { z } from &quot;zod&quot;;
+<span class="syntax-comment">// biblioteca de validação</span>
+<span class="syntax-keyword">import</span> { z } <span class="syntax-keyword">from</span> <span class="syntax-string">"zod"</span>;
 
-// formato de um usuário
-type User = {
-  id: string;
-  name: string;
-  email: string;
-  role: &quot;OWNER&quot; | &quot;CLIENT&quot; | &quot;MANAGER&quot;; // só aceita um desses três valores
+<span class="syntax-comment">// formato de um usuário</span>
+<span class="syntax-keyword">type</span> User <span class="syntax-operator">=</span> {
+  id<span class="syntax-operator">:</span> <span class="syntax-keyword">string</span>;
+  name<span class="syntax-operator">:</span> <span class="syntax-keyword">string</span>;
+  email<span class="syntax-operator">:</span> <span class="syntax-keyword">string</span>;
+  role<span class="syntax-operator">:</span> <span class="syntax-string">"OWNER"</span> <span class="syntax-operator">|</span> <span class="syntax-string">"CLIENT"</span> <span class="syntax-operator">|</span> <span class="syntax-string">"MANAGER"</span>; <span class="syntax-comment">// só aceita um desses três valores</span>
 };
 
-// apelidos mais curtos para os tipos de requisição e resposta
-type Request = FastifyRequest;
-type Response = FastifyReply;
+<span class="syntax-comment">// apelidos mais curtos para os tipos de requisição e resposta</span>
+<span class="syntax-keyword">type</span> Request <span class="syntax-operator">=</span> FastifyRequest;
+<span class="syntax-keyword">type</span> Response <span class="syntax-operator">=</span> FastifyReply;
 
-// &quot;banco de dados&quot; em memória: uma lista de usuários
-// os dados somem toda vez que o servidor reinicia
-let users: User[] = [];
+<span class="syntax-comment">// "banco de dados" em memória: uma lista de usuários</span>
+<span class="syntax-comment">// os dados somem toda vez que o servidor reinicia</span>
+<span class="syntax-keyword">let</span> users<span class="syntax-operator">:</span> <span class="syntax-keyword">User</span>[] <span class="syntax-operator">=</span> [];
 
-// regras de validação do corpo da requisição de criação
-const CreateUserPayloadSchema = z.object({
-  name: z.string({
-    error: &quot;O campo nome é obrigatório.&quot;, // mensagem se não vier ou não for texto
+<span class="syntax-comment">// regras de validação do corpo da requisição de criação</span>
+<span class="syntax-keyword">const</span> CreateUserPayloadSchema <span class="syntax-operator">=</span> z.object({
+  name<span class="syntax-operator">:</span> <span class="syntax-keyword">z.string</span>({
+    error<span class="syntax-operator">:</span> <span class="syntax-string">"O campo nome é obrigatório."</span>, <span class="syntax-comment">// mensagem se não vier ou não for texto</span>
   }),
-  email: z.email({
-    error: &quot;O campo e-mail é obrigatório&quot;, // mensagem se não vier ou não for e-mail válido
+  email<span class="syntax-operator">:</span> <span class="syntax-keyword">z.email</span>({
+    error<span class="syntax-operator">:</span> <span class="syntax-string">"O campo e-mail é obrigatório"</span>, <span class="syntax-comment">// mensagem se não vier ou não for e-mail válido</span>
   }),
-  role: z.enum([&quot;CLIENT&quot;, &quot;OWNER&quot;, &quot;MANAGER&quot;]), // só aceita esses valores
+  role<span class="syntax-operator">:</span> <span class="syntax-keyword">z.enum</span>([<span class="syntax-string">"CLIENT"</span>, <span class="syntax-string">"OWNER"</span>, <span class="syntax-string">"MANAGER"</span>]), <span class="syntax-comment">// só aceita esses valores</span>
 });
 
-async function CreateUserHandler(request: Request, response: Response) {
-  // valida o body sem lançar erro: retorna { success, data } ou { success, error }
-  const payload = CreateUserPayloadSchema.safeParse(request.body);
+<span class="syntax-keyword">async</span> <span class="syntax-keyword">function</span> CreateUserHandler(request<span class="syntax-operator">:</span> <span class="syntax-keyword">Request</span>, response<span class="syntax-operator">:</span> <span class="syntax-keyword">Response</span>) {
+  <span class="syntax-comment">// valida o body sem lançar erro: retorna { success, data } ou { success, error }</span>
+  <span class="syntax-keyword">const</span> payload <span class="syntax-operator">=</span> CreateUserPayloadSchema.safeParse(request.body);
 
-  // se a validação falhou, responde com os erros encontrados
-  if (!payload.success)
-    return response.status(400).send({
-      status: 400,
-      code: &quot;INVALID_PAYLOAD&quot;,
-      cause: payload.error.issues, // lista com cada campo que deu erro
+  <span class="syntax-comment">// se a validação falhou, responde com os erros encontrados</span>
+  <span class="syntax-keyword">if</span> (<span class="syntax-operator">!</span>payload.success)
+    <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">400</span>).send({
+      status<span class="syntax-operator">:</span> <span class="syntax-keyword">400</span>,
+      code<span class="syntax-operator">:</span> <span class="syntax-string">"INVALID_PAYLOAD"</span>,
+      cause<span class="syntax-operator">:</span> <span class="syntax-keyword">payload.error.issues</span>, <span class="syntax-comment">// lista com cada campo que deu erro</span>
     });
 
-  // gera um id e monta o usuário com os dados validados
-  const id = randomUUID();
-  const created: User = { ...payload.data, id };
+  <span class="syntax-comment">// gera um id e monta o usuário com os dados validados</span>
+  <span class="syntax-keyword">const</span> id <span class="syntax-operator">=</span> randomUUID();
+  <span class="syntax-keyword">const</span> created<span class="syntax-operator">:</span> <span class="syntax-keyword">User</span> <span class="syntax-operator">=</span> { ...payload.data, id };
 
-  // salva na lista
+  <span class="syntax-comment">// salva na lista</span>
   users.push(created);
 
-  // 201 = criado com sucesso, devolve o usuário criado
-  return response.status(201).send(created);
+  <span class="syntax-comment">// 201 = criado com sucesso, devolve o usuário criado</span>
+  <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">201</span>).send(created);
 }
 
-async function FindManyUserHandler(request: Request, response: Response) {
-  // devolve a lista inteira (status 200 é o padrão)
-  return response.send(users);
+<span class="syntax-keyword">async</span> <span class="syntax-keyword">function</span> FindManyUserHandler(request<span class="syntax-operator">:</span> <span class="syntax-keyword">Request</span>, response<span class="syntax-operator">:</span> <span class="syntax-keyword">Response</span>) {
+  <span class="syntax-comment">// devolve a lista inteira (status 200 é o padrão)</span>
+  <span class="syntax-keyword">return</span> response.send(users);
 }
 
-// regras de validação dos parâmetros da URL (o :id)
-const FindUserParamSchema = z.object({
-  id: z.string(),
+<span class="syntax-comment">// regras de validação dos parâmetros da URL (o :id)</span>
+<span class="syntax-keyword">const</span> FindUserParamSchema <span class="syntax-operator">=</span> z.object({
+  id<span class="syntax-operator">:</span> <span class="syntax-keyword">z.string</span>(),
 });
 
-async function FindUserByIdHandler(request: Request, response: Response) {
-  // valida os parâmetros da URL
-  const params = FindUserParamSchema.safeParse(request.params);
+<span class="syntax-keyword">async</span> <span class="syntax-keyword">function</span> FindUserByIdHandler(request<span class="syntax-operator">:</span> <span class="syntax-keyword">Request</span>, response<span class="syntax-operator">:</span> <span class="syntax-keyword">Response</span>) {
+  <span class="syntax-comment">// valida os parâmetros da URL</span>
+  <span class="syntax-keyword">const</span> params <span class="syntax-operator">=</span> FindUserParamSchema.safeParse(request.params);
 
-  if (!params.success)
-    return response.status(400).send({
-      status: 400,
-      code: &quot;INVALID_PARAMETER&quot;,
-      cause: params.error.issues,
+  <span class="syntax-keyword">if</span> (<span class="syntax-operator">!</span>params.success)
+    <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">400</span>).send({
+      status<span class="syntax-operator">:</span> <span class="syntax-keyword">400</span>,
+      code<span class="syntax-operator">:</span> <span class="syntax-string">"INVALID_PARAMETER"</span>,
+      cause<span class="syntax-operator">:</span> <span class="syntax-keyword">params.error.issues</span>,
     });
 
-  // procura o usuário pelo id
-  const exist = users.find((u) =&gt; u.id === params.data.id);
+  <span class="syntax-comment">// procura o usuário pelo id</span>
+  <span class="syntax-keyword">const</span> exist <span class="syntax-operator">=</span> users.find((u) =&gt; u.id <span class="syntax-operator">===</span> params.data.id);
 
-  // se não achou, responde 404
-  if (!exist)
-    return response.status(404).send({
-      status: 404,
-      code: &quot;NOT_FOUND&quot;,
-      cause: &quot;User not found&quot;,
+  <span class="syntax-comment">// se não achou, responde 404</span>
+  <span class="syntax-keyword">if</span> (<span class="syntax-operator">!</span>exist)
+    <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">404</span>).send({
+      status<span class="syntax-operator">:</span> <span class="syntax-keyword">404</span>,
+      code<span class="syntax-operator">:</span> <span class="syntax-string">"NOT_FOUND"</span>,
+      cause<span class="syntax-operator">:</span> <span class="syntax-string">"User not found"</span>,
     });
 
-  // achou, devolve o usuário
-  return response.status(200).send(exist);
+  <span class="syntax-comment">// achou, devolve o usuário</span>
+  <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">200</span>).send(exist);
 }
 
-// mesmas regras do create, mas todos os campos são opcionais
-// (no PATCH o cliente manda só o que quer alterar)
-const UpdateUserPayloadSchema = z.object({
-  name: z
-    .string({
-      error: &quot;O campo nome é obrigatório.&quot;,
+<span class="syntax-comment">// mesmas regras do create, mas todos os campos são opcionais</span>
+<span class="syntax-comment">// (no PATCH o cliente manda só o que quer alterar)</span>
+<span class="syntax-keyword">const</span> UpdateUserPayloadSchema <span class="syntax-operator">=</span> z.object({
+  name<span class="syntax-operator">:</span> <span class="syntax-keyword">z</span>
+    .<span class="syntax-keyword">string</span>({
+      error<span class="syntax-operator">:</span> <span class="syntax-string">"O campo nome é obrigatório."</span>,
     })
     .optional(),
-  email: z
+  email<span class="syntax-operator">:</span> <span class="syntax-keyword">z</span>
     .email({
-      error: &quot;O campo e-mail é obrigatório&quot;,
+      error<span class="syntax-operator">:</span> <span class="syntax-string">"O campo e-mail é obrigatório"</span>,
     })
     .optional(),
-  role: z.enum([&quot;CLIENT&quot;, &quot;OWNER&quot;, &quot;MANAGER&quot;]).optional(),
+  role<span class="syntax-operator">:</span> <span class="syntax-keyword">z.enum</span>([<span class="syntax-string">"CLIENT"</span>, <span class="syntax-string">"OWNER"</span>, <span class="syntax-string">"MANAGER"</span>]).optional(),
 });
 
-async function UpdateUserHandler(request: Request, response: Response) {
-  // valida o id da URL e o body ao mesmo tempo
-  const params = FindUserParamSchema.safeParse(request.params);
-  const payload = UpdateUserPayloadSchema.safeParse(request.body);
+<span class="syntax-keyword">async</span> <span class="syntax-keyword">function</span> UpdateUserHandler(request<span class="syntax-operator">:</span> <span class="syntax-keyword">Request</span>, response<span class="syntax-operator">:</span> <span class="syntax-keyword">Response</span>) {
+  <span class="syntax-comment">// valida o id da URL e o body ao mesmo tempo</span>
+  <span class="syntax-keyword">const</span> params <span class="syntax-operator">=</span> FindUserParamSchema.safeParse(request.params);
+  <span class="syntax-keyword">const</span> payload <span class="syntax-operator">=</span> UpdateUserPayloadSchema.safeParse(request.body);
 
-  // se o id da URL for inválido, responde com erro de parâmetro
-  if (!params.success)
-    return response.status(400).send({
-      status: 400,
-      code: &quot;INVALID_PARAMETER&quot;,
-      cause: params.error.issues,
+  <span class="syntax-comment">// se o id da URL for inválido, responde com erro de parâmetro</span>
+  <span class="syntax-keyword">if</span> (<span class="syntax-operator">!</span>params.success)
+    <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">400</span>).send({
+      status<span class="syntax-operator">:</span> <span class="syntax-keyword">400</span>,
+      code<span class="syntax-operator">:</span> <span class="syntax-string">"INVALID_PARAMETER"</span>,
+      cause<span class="syntax-operator">:</span> <span class="syntax-keyword">params.error.issues</span>,
     });
 
-  // se o body for inválido, responde com erro de payload
-  if (!payload.success)
-    return response.status(400).send({
-      status: 400,
-      code: &quot;INVALID_PAYLOAD&quot;,
-      cause: payload.error.issues,
+  <span class="syntax-comment">// se o body for inválido, responde com erro de payload</span>
+  <span class="syntax-keyword">if</span> (<span class="syntax-operator">!</span>payload.success)
+    <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">400</span>).send({
+      status<span class="syntax-operator">:</span> <span class="syntax-keyword">400</span>,
+      code<span class="syntax-operator">:</span> <span class="syntax-string">"INVALID_PAYLOAD"</span>,
+      cause<span class="syntax-operator">:</span> <span class="syntax-keyword">payload.error.issues</span>,
     });
 
-  // procura o usuário pelo id
-  const exist = users.find((u) =&gt; u.id === params.data.id);
+  <span class="syntax-comment">// procura o usuário pelo id</span>
+  <span class="syntax-keyword">const</span> exist <span class="syntax-operator">=</span> users.find((u) =&gt; u.id <span class="syntax-operator">===</span> params.data.id);
 
-  if (!exist)
-    return response.status(404).send({
-      status: 404,
-      code: &quot;NOT_FOUND&quot;,
-      cause: &quot;User not found&quot;,
+  <span class="syntax-keyword">if</span> (<span class="syntax-operator">!</span>exist)
+    <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">404</span>).send({
+      status<span class="syntax-operator">:</span> <span class="syntax-keyword">404</span>,
+      code<span class="syntax-operator">:</span> <span class="syntax-string">"NOT_FOUND"</span>,
+      cause<span class="syntax-operator">:</span> <span class="syntax-string">"User not found"</span>,
     });
 
-  // monta o usuário atualizado campo a campo:
-  // se o campo veio no body usa o novo, se não veio (??) mantém o antigo
-  const updated: User = {
+  <span class="syntax-comment">// monta o usuário atualizado campo a campo:</span>
+  <span class="syntax-comment">// se o campo veio no body usa o novo, se não veio (??) mantém o antigo</span>
+  <span class="syntax-keyword">const</span> updated<span class="syntax-operator">:</span> <span class="syntax-keyword">User</span> <span class="syntax-operator">=</span> {
     ...exist,
-    name: payload.data.name ?? exist.name,
-    email: payload.data.email ?? exist.email,
-    role: payload.data.role ?? exist.role,
+    name<span class="syntax-operator">:</span> <span class="syntax-keyword">payload.data.name</span> <span class="syntax-operator">??</span> exist.name,
+    email<span class="syntax-operator">:</span> <span class="syntax-keyword">payload.data.email</span> <span class="syntax-operator">??</span> exist.email,
+    role<span class="syntax-operator">:</span> <span class="syntax-keyword">payload.data.role</span> <span class="syntax-operator">??</span> exist.role,
   };
 
-  // recria a lista trocando só o usuário atualizado
-  users = users.map((u) =&gt; (u.id === updated.id ? updated : u));
+  <span class="syntax-comment">// recria a lista trocando só o usuário atualizado</span>
+  users <span class="syntax-operator">=</span> users.map((u) =&gt; (u.id <span class="syntax-operator">===</span> updated.id <span class="syntax-operator">?</span> updated <span class="syntax-operator">:</span> <span class="syntax-keyword">u</span>));
 
-  return response.status(200).send(updated);
+  <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">200</span>).send(updated);
 }
 
-async function DeleteUserHandler(request: Request, response: Response) {
-  const params = FindUserParamSchema.safeParse(request.params);
+<span class="syntax-keyword">async</span> <span class="syntax-keyword">function</span> DeleteUserHandler(request<span class="syntax-operator">:</span> <span class="syntax-keyword">Request</span>, response<span class="syntax-operator">:</span> <span class="syntax-keyword">Response</span>) {
+  <span class="syntax-keyword">const</span> params <span class="syntax-operator">=</span> FindUserParamSchema.safeParse(request.params);
 
-  if (!params.success)
-    return response.status(400).send({
-      status: 400,
-      code: &quot;INVALID_PARAMETER&quot;,
-      cause: params.error.issues,
+  <span class="syntax-keyword">if</span> (<span class="syntax-operator">!</span>params.success)
+    <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">400</span>).send({
+      status<span class="syntax-operator">:</span> <span class="syntax-keyword">400</span>,
+      code<span class="syntax-operator">:</span> <span class="syntax-string">"INVALID_PARAMETER"</span>,
+      cause<span class="syntax-operator">:</span> <span class="syntax-keyword">params.error.issues</span>,
     });
 
-  const exist = users.find((u) =&gt; u.id === params.data.id);
+  <span class="syntax-keyword">const</span> exist <span class="syntax-operator">=</span> users.find((u) =&gt; u.id <span class="syntax-operator">===</span> params.data.id);
 
-  if (!exist)
-    return response.status(404).send({
-      status: 404,
-      code: &quot;NOT_FOUND&quot;,
-      cause: &quot;User not found&quot;,
+  <span class="syntax-keyword">if</span> (<span class="syntax-operator">!</span>exist)
+    <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">404</span>).send({
+      status<span class="syntax-operator">:</span> <span class="syntax-keyword">404</span>,
+      code<span class="syntax-operator">:</span> <span class="syntax-string">"NOT_FOUND"</span>,
+      cause<span class="syntax-operator">:</span> <span class="syntax-string">"User not found"</span>,
     });
 
-  // recria a lista sem o usuário removido
-  users = users.filter((u) =&gt; u.id !== params.data.id);
+  <span class="syntax-comment">// recria a lista sem o usuário removido</span>
+  users <span class="syntax-operator">=</span> users.filter((u) =&gt; u.id <span class="syntax-operator">!==</span> params.data.id);
 
-  // 204 = deu certo e não tem conteúdo para devolver
-  return response.status(204).send();
+  <span class="syntax-comment">// 204 = deu certo e não tem conteúdo para devolver</span>
+  <span class="syntax-keyword">return</span> response.status(<span class="syntax-number">204</span>).send();
 }
 
-// função que registra todas as rotas de usuário no servidor
-// o Fastify chama ela passando a instância do servidor
-export async function UserRoutes(route: FastifyInstance) {
-  route.post(&quot;/users&quot;, CreateUserHandler); // criar
-  route.get(&quot;/users&quot;, FindManyUserHandler); // listar
-  route.get(&quot;/users/:id&quot;, FindUserByIdHandler); // buscar por id
-  route.patch(&quot;/users/:id&quot;, UpdateUserHandler); // atualizar
-  route.delete(&quot;/users/:id&quot;, DeleteUserHandler); // deletar
+<span class="syntax-comment">// função que registra todas as rotas de usuário no servidor</span>
+<span class="syntax-comment">// o Fastify chama ela passando a instância do servidor</span>
+<span class="syntax-keyword">export</span> <span class="syntax-keyword">async</span> <span class="syntax-keyword">function</span> UserRoutes(route<span class="syntax-operator">:</span> <span class="syntax-keyword">FastifyInstance</span>) {
+  route.post(<span class="syntax-string">"/users"</span>, CreateUserHandler); <span class="syntax-comment">// criar</span>
+  route.get(<span class="syntax-string">"/users"</span>, FindManyUserHandler); <span class="syntax-comment">// listar</span>
+  route.get(<span class="syntax-string">"/users/:id"</span>, FindUserByIdHandler); <span class="syntax-comment">// buscar por id</span>
+  route.patch(<span class="syntax-string">"/users/:id"</span>, UpdateUserHandler); <span class="syntax-comment">// atualizar</span>
+  route.<span class="syntax-operator">delete</span>(<span class="syntax-string">"/users/:id"</span>, DeleteUserHandler); <span class="syntax-comment">// deletar</span>
 }
 </code></pre></section>
-<section class="step"><h2 class="section-title">15. server.ts completo</h2><pre><code class="language-ts">// importa a função que cria a instância do Fastify
-import fastify from &quot;fastify&quot;;
+<section class="step"><h2 class="section-title">15. server.ts completo</h2><pre><code class="language-ts"><span class="syntax-comment">// importa a função que cria a instância do Fastify</span>
+<span class="syntax-keyword">import</span> fastify <span class="syntax-keyword">from</span> <span class="syntax-string">"fastify"</span>;
 
-// importa o grupo de rotas de usuário
-import { UserRoutes } from &quot;./routes&quot;;
+<span class="syntax-comment">// importa o grupo de rotas de usuário</span>
+<span class="syntax-keyword">import</span> { UserRoutes } <span class="syntax-keyword">from</span> <span class="syntax-string">"./routes"</span>;
 
-// cria o servidor
-const server = fastify();
+<span class="syntax-comment">// cria o servidor</span>
+<span class="syntax-keyword">const</span> server <span class="syntax-operator">=</span> fastify();
 
-// configurações de onde o servidor vai escutar
-const options = {
-  host: &quot;0.0.0.0&quot;, // aceita conexões de qualquer IP (não só localhost)
-  port: 3333, // porta do servidor
+<span class="syntax-comment">// configurações de onde o servidor vai escutar</span>
+<span class="syntax-keyword">const</span> options <span class="syntax-operator">=</span> {
+  host<span class="syntax-operator">:</span> <span class="syntax-string">"0.0.0.0"</span>, <span class="syntax-comment">// aceita conexões de qualquer IP (não só localhost)</span>
+  port<span class="syntax-operator">:</span> <span class="syntax-keyword">3333</span>, <span class="syntax-comment">// porta do servidor</span>
 };
 
-// função chamada quando o servidor termina de subir (ou falha)
-function handler(error: Error | null, address: string): void {
-  // se deu erro ao subir, encerra o processo com código de falha
-  if (error) return process.exit(1);
+<span class="syntax-comment">// função chamada quando o servidor termina de subir (ou falha)</span>
+<span class="syntax-keyword">function</span> handler(error<span class="syntax-operator">:</span> <span class="syntax-keyword">Error</span> <span class="syntax-operator">|</span> <span class="syntax-keyword">null</span>, address<span class="syntax-operator">:</span> <span class="syntax-keyword">string</span>)<span class="syntax-operator">:</span> <span class="syntax-operator">void</span> {
+  <span class="syntax-comment">// se deu erro ao subir, encerra o processo com código de falha</span>
+  <span class="syntax-keyword">if</span> (error) <span class="syntax-keyword">return</span> process.exit(<span class="syntax-number">1</span>);
 
-  // se subiu certo, mostra o endereço no terminal
-  console.log(&quot;Server listen on &quot; + address);
+  <span class="syntax-comment">// se subiu certo, mostra o endereço no terminal</span>
+  console.log(<span class="syntax-string">"Server listen on "</span> <span class="syntax-operator">+</span> address);
 }
 
-// primeira rota: responde requisições GET na raiz &quot;/&quot;
-server.get(&quot;/&quot;, function (request, response) {
-  // mostra no terminal algumas informações da requisição
-  console.log(&quot;Request ID: &quot;, request.id); // identificador único da requisição
-  console.log(&quot;Request IP: &quot;, request.ip); // IP de quem fez a requisição
-  console.log(&quot;Request Method: &quot;, request.method); // método HTTP (GET, POST...)
+<span class="syntax-comment">// primeira rota: responde requisições GET na raiz "/"</span>
+server.get(<span class="syntax-string">"/"</span>, <span class="syntax-keyword">function</span> (request, response) {
+  <span class="syntax-comment">// mostra no terminal algumas informações da requisição</span>
+  console.log(<span class="syntax-string">"Request ID: "</span>, request.id); <span class="syntax-comment">// identificador único da requisição</span>
+  console.log(<span class="syntax-string">"Request IP: "</span>, request.ip); <span class="syntax-comment">// IP de quem fez a requisição</span>
+  console.log(<span class="syntax-string">"Request Method: "</span>, request.method); <span class="syntax-comment">// método HTTP (GET, POST...)</span>
 
-  // envia a resposta para o cliente
-  return response.send(&quot;Hello World!&quot;);
+  <span class="syntax-comment">// envia a resposta para o cliente</span>
+  <span class="syntax-keyword">return</span> response.send(<span class="syntax-string">"Hello World!"</span>);
 });
 
-// registra as rotas de usuário
+<span class="syntax-comment">// registra as rotas de usuário</span>
 server.register(UserRoutes);
 
-// inicia o servidor com as opções e a função de retorno
-// (as rotas precisam ser registradas antes dessa linha)
+<span class="syntax-comment">// inicia o servidor com as opções e a função de retorno</span>
+<span class="syntax-comment">// (as rotas precisam ser registradas antes dessa linha)</span>
 server.listen(options, handler);
 </code></pre></section>
 <section class="terms"><h2 class="section-title">
