@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Aula 2 · Rotas e validação de dados com Zod</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&amp;family=Oxanium:wght@600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --ink: #1b2632; --body: #263444; --muted: #4a5d72;
+  --line: #e3e8ed; --border: #cbd3db; --subtle: #f5f7f9; --blue: #3767a8;
+  --sand: #fcfaf7; --sand-line: #e6d5c1; --sand-text: #5b4630; --result: #c9a96e;
+  --purple: #5a4bd1; --right: #2f8a5b; --wrong: #b83a31;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: #fff; color: var(--body); font: 16px/1.65 Onest, system-ui, sans-serif }
+main { width: min(760px, calc(100% - 32px)); margin: 0 auto; padding: 48px 0 64px }
+h1 { margin: 0; font-size: clamp(24px, 4.2vw, 30px); line-height: 1.2; font-weight: 700 }
+h1, h2, h3 { color: var(--ink); letter-spacing: -.03em; text-wrap: balance }
+h2, h3 { font-weight: 600 }
+h3 { margin-top: 28px; font-size: 19px }
+.header > p { margin: 12px 0 20px; color: var(--muted) }
+section { border-top: 1px solid var(--line); padding-top: 22px; margin-top: 28px; --accent: var(--blue) }
+section:nth-of-type(2) { --accent: #8a6117 }
+section:nth-of-type(3), section.terms { --accent: var(--purple) }
+section:nth-of-type(4) { --accent: #216c46 }
+section:nth-of-type(5) { --accent: #0c717a }
+section.sources { --accent: #8a6a3f }
+.section-title {
+  margin: 0 0 16px; display: flex; align-items: center; gap: 10px;
+  font: 600 12px/1.4 Oxanium, system-ui, sans-serif; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--accent);
+}
+.section-title svg {
+  flex: 0 0 26px; width: 26px; height: 26px; padding: 5px; border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 12%, white);
+}
+p { margin: 0 0 13px }
+a { color: #23548d; text-underline-offset: 3px }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px }
+figure { margin: 0 }
+.map { padding: 8px 12px; background: var(--subtle); border: 1px solid var(--line); border-radius: 4px }
+.map svg { display: block; width: 100%; height: auto }
+.map .mobile { display: none }
+.map rect { fill: white; stroke: var(--border) }
+.map rect.focus { fill: var(--sand); stroke: var(--result) }
+.map text { fill: var(--ink); text-anchor: middle; dominant-baseline: middle; font: 500 13px Onest, system-ui, sans-serif }
+.map .data { stroke: var(--blue); fill: none }
+.map .result { stroke: var(--result); fill: none }
+.map marker path { fill: var(--blue) }
+.map marker.return path { fill: var(--result) }
+code, pre, .number { font-family: var(--mono); font-variant-numeric: tabular-nums }
+code { font-size: .9em; overflow-wrap: anywhere; background: var(--subtle); padding: .12em .22em; border-radius: 4px }
+pre { background: #0f161e; color: #d9dfe5; border: 1px solid #0f161e; border-radius: 4px; padding: 15px; overflow-x: auto; line-height: 1.5 }
+pre code { background: none; padding: 0 }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: .94rem }
+th, td { text-align: left; vertical-align: top; border: 1px solid var(--line); padding: 8px 10px; overflow-wrap: anywhere }
+th { background: var(--subtle); color: var(--ink); font-weight: 600 }
+.terms td:first-child { color: var(--purple); font-weight: 600; width: 28% }
+.key { margin-top: 20px; border: 1px solid var(--sand-line); border-radius: 4px; background: var(--sand); color: var(--sand-text); padding: 14px }
+fieldset { margin: 0 0 16px; padding: 12px; border: 1px solid var(--line); border-radius: 4px; min-inline-size: 0 }
+legend { padding: 0 5px; font-weight: 600 }
+.choices { display: grid; gap: 7px }
+.choices button { width: 100%; text-align: left; border: 1px solid var(--border); background: #fff; color: var(--body); border-radius: 4px; padding: 8px 10px; font: 500 15px/1.5 Onest, system-ui, sans-serif; cursor: pointer }
+.choices button:hover { background: var(--subtle) }
+.choices button[data-state="right"] { color: #1c5d3c; border-color: var(--right); background: #e3f3ea }
+.choices button[data-state="wrong"] { color: #86291f; border-color: var(--wrong); background: #fbe6e3 }
+.feedback { font-size: .92rem; margin: 8px 0 0 }
+.feedback:empty { margin: 0 }
+.print-answer { display: none }
+footer { margin-top: 22px }
+footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px }
+@media (max-width: 620px) {
+  main { padding-top: 24px }
+  .map .desktop { display: none }
+  .map .mobile { display: block; max-width: 350px; margin-inline: auto }
+}
+@media print {
+  main { width: 100%; margin: 0; padding: 0 }
+  .map .desktop { display: block }
+  .map .mobile, .choices, .feedback, footer { display: none }
+  .print-answer { display: block }
+  pre { white-space: pre-wrap; break-inside: avoid }
+  figure, fieldset { break-inside: avoid }
+}
+main > .header { margin-bottom: 24px }
+main > .map-section { border: 0; padding-top: 0; margin-top: 0 }
+.map-section .section-title { margin-bottom: 10px }
+.map-section p { margin-top: 14px }
+.step .section-title { font: 600 clamp(18px, 3vw, 21px)/1.35 Onest, system-ui, sans-serif; letter-spacing: -.025em; text-transform: none }
+.step { --accent: var(--ink) }
+pre:focus-visible { outline-offset: 2px }
+.site-link { display: inline-block; margin: 0 0 14px }
+.index-lesson { display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: center }
+.index-lesson h2 { margin: 0; font-size: 19px }
+.index-lesson p { margin: 4px 0 0; color: var(--muted) }
+.index-lesson nav { display: flex; gap: 10px; flex-wrap: wrap }
+.index-lesson nav a { padding: 5px 10px; border: 1px solid var(--border); border-radius: 4px; text-decoration: none }
+.index-lesson nav a:hover { background: var(--subtle); border-color: var(--blue) }
+@media (max-width: 540px) {
+  .index-lesson { grid-template-columns: 1fr }
+}
+</style>
+</head>
+<body>
+<main>
+<header class="header">
+  <h1>Aula 2 · Rotas e validação de dados com Zod</h1>
+  <p>Use as primeiras rotas para criar, consultar, atualizar e remover usuários e decida o que a API deve aceitar em cada pedido.</p>
+</header>
+<section class="map-section">
+<h2 class="section-title">Mapa da requisição</h2>
+<figure class="map">
+
+<svg class="desktop" viewBox="0 0 728 70" role="img" aria-labelledby="map-desktop">
+  <title id="map-desktop">O handler de POST /users usa safeParse antes de inserir dados na lista em memória.</title>
+  <defs>
+    <marker id="desktop-data" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+      <path d="M0 0 6 3 0 6Z"/>
+    </marker>
+    <marker id="desktop-result" class="return" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+      <path d="M0 0 6 3 0 6Z"/>
+    </marker>
+  </defs>
+  <path class="data" d="M136 33.0 H147" marker-end="url(#desktop-data)"/> <path class="data" d="M282 33.0 H293" marker-end="url(#desktop-data)"/> <path class="data" d="M428 33.0 H439" marker-end="url(#desktop-data)"/> <path class="result" d="M574 33.0 H585" marker-end="url(#desktop-result)"/>
+  <rect x="4" y="12" width="132" height="42" rx="4"/> <text x="70.0" y="33.0">Cliente</text> <rect x="150" y="12" width="132" height="42" rx="4"/> <text x="216.0" y="33.0">POST /users</text> <rect x="296" y="12" width="132" height="42" rx="4"/> <text x="362.0" y="33.0">Handler</text> <rect class="focus" x="442" y="12" width="132" height="42" rx="4"/> <text x="508.0" y="33.0">safeParse</text> <rect x="588" y="12" width="132" height="42" rx="4"/> <text x="654.0" y="33.0">Lista em memória</text>
+</svg>
+
+<svg class="mobile" viewBox="0 0 320 290" role="img" aria-labelledby="map-mobile">
+  <title id="map-mobile">O handler de POST /users usa safeParse antes de inserir dados na lista em memória.</title>
+  <defs>
+    <marker id="mobile-data" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+      <path d="M0 0 6 3 0 6Z"/>
+    </marker>
+    <marker id="mobile-result" class="return" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+      <path d="M0 0 6 3 0 6Z"/>
+    </marker>
+  </defs>
+  <path class="data" d="M160.0 49 V60" marker-end="url(#mobile-data)"/> <path class="data" d="M160.0 107 V118" marker-end="url(#mobile-data)"/> <path class="data" d="M160.0 165 V176" marker-end="url(#mobile-data)"/> <path class="result" d="M160.0 223 V234" marker-end="url(#mobile-result)"/>
+  <rect x="6" y="5" width="308" height="44" rx="4"/> <text x="160.0" y="27.0">Cliente</text> <rect x="6" y="63" width="308" height="44" rx="4"/> <text x="160.0" y="85.0">POST /users</text> <rect x="6" y="121" width="308" height="44" rx="4"/> <text x="160.0" y="143.0">Handler</text> <rect class="focus" x="6" y="179" width="308" height="44" rx="4"/> <text x="160.0" y="201.0">safeParse</text> <rect x="6" y="237" width="308" height="44" rx="4"/> <text x="160.0" y="259.0">Lista em memória</text>
+</svg>
+</figure>
+<div class="key"><p>O cliente vai cadastrar Maria em <code>POST /users</code>. Um e-mail como <code>maria</code> cabe em um JSON, mas precisa ser rejeitado antes de entrar na lista. Nos passos abaixo, cada handler usa um schema Zod e <code>safeParse</code> para conferir os dados antes de trabalhar com eles.</p></div>
+<p>O laboratório acompanha o código e as respostas que você tinha ao final da aula 2. A aula 3 muda o ponto onde a validação roda e o formato dos erros. <a href="https://github.com/jhollyfer/cts/tree/9956f7fe9e4e5023d563965386b931564cc0c91d">Veja a implementação original no GitHub</a>.</p>
+<p>Para testar as rotas já montadas, use a branch <code>completo</code> e rode:</p>
+<pre><code class="language-bash">pnpm install --frozen-lockfile
+tsx server.ts
+</code></pre>
+</section>
+<section class="step"><h2 class="section-title">1. Criar o arquivo de rotas</h2><pre><code class="language-bash"># cria o arquivo routes.ts, onde vão ficar as rotas da aplicação
+# separar as rotas do server.ts deixa o projeto mais organizado:
+# o server.ts só sobe o servidor e o routes.ts cuida das rotas
+touch routes.ts
+</code></pre></section>
+<section class="step"><h2 class="section-title">2. Instalar o Zod</h2><pre><code class="language-bash"># instala o Zod, biblioteca de validação de dados
+# usado para validar o que chega nas rotas (body, params, query)
+# e garantir que os dados têm o formato e o tipo certos
+# sem o -D porque a validação roda junto com o servidor em produção
+pnpm install zod
+</code></pre></section>
+<section class="step"><h2 class="section-title">3. Ajustar o tsconfig.json</h2><p>O <code>tsconfig.json</code> gerado pelo <code>tsc --init</code> vem com opções bem rígidas e exige extensão <code>.js</code> nos imports. Substitua o conteúdo dele por uma configuração mínima:</p>
+<pre><code class="language-json">{
+  &quot;compilerOptions&quot;: {
+    &quot;target&quot;: &quot;ESNext&quot;,
+    &quot;module&quot;: &quot;ESNext&quot;,
+    &quot;moduleResolution&quot;: &quot;bundler&quot;,
+    &quot;lib&quot;: [&quot;ESNext&quot;],
+    &quot;types&quot;: [&quot;node&quot;],
+    &quot;rootDir&quot;: &quot;./&quot;,
+    &quot;outDir&quot;: &quot;./dist&quot;,
+    &quot;strict&quot;: true,
+    &quot;esModuleInterop&quot;: true,
+    &quot;skipLibCheck&quot;: true
+  }
+}
+</code></pre>
+<p>O que cada opção faz:</p>
+<ul>
+<li><code>target</code>: versão do JavaScript gerado. <code>ESNext</code> usa a mais recente.</li>
+<li><code>module</code>: formato dos módulos. <code>ESNext</code> usa <code>import</code>/<code>export</code>.</li>
+<li><code>moduleResolution</code>: como o TypeScript encontra os arquivos importados. O <code>bundler</code> permite importar sem extensão (<code>"./routes"</code>), que é o que o <code>tsx</code> e o <code>tsup</code> esperam.</li>
+<li><code>lib</code>: recursos do JavaScript disponíveis para o código.</li>
+<li><code>types</code>: carrega as tipagens do Node (instaladas com o <code>@types/node</code>).</li>
+<li><code>rootDir</code>: onde fica o código-fonte.</li>
+<li><code>outDir</code>: para onde vai o código compilado.</li>
+<li><code>strict</code>: liga as checagens de tipo mais importantes.</li>
+<li><code>esModuleInterop</code>: facilita importar bibliotecas feitas no formato antigo (CommonJS).</li>
+<li><code>skipLibCheck</code>: não checa os tipos dentro do <code>node_modules</code>, o que deixa a checagem mais rápida.</li>
+</ul></section>
+<section class="step"><h2 class="section-title">4. Imports, tipos e &quot;banco de dados&quot;</h2><p>Início do <code>routes.ts</code>:</p>
+<pre><code class="language-ts">// importa só os tipos do Fastify (não precisa importar a função fastify aqui)
+import type { FastifyInstance, FastifyReply, FastifyRequest } from &quot;fastify&quot;;
+
+// gera IDs únicos (UUID) usando o módulo nativo do Node
+import { randomUUID } from &quot;node:crypto&quot;;
+
+// biblioteca de validação
+import { z } from &quot;zod&quot;;
+
+// formato de um usuário
+type User = {
+  id: string;
+  name: string;
+  email: string;
+  role: &quot;OWNER&quot; | &quot;CLIENT&quot; | &quot;MANAGER&quot;; // só aceita um desses três valores
+};
+
+// apelidos mais curtos para os tipos de requisição e resposta
+type Request = FastifyRequest;
+type Response = FastifyReply;
+
+// &quot;banco de dados&quot; em memória: uma lista de usuários
+// os dados somem toda vez que o servidor reinicia
+let users: User[] = [];
+</code></pre></section>
+<section class="step"><h2 class="section-title">5. Criar usuário (POST /users)</h2><pre><code class="language-ts">// regras de validação do corpo da requisição de criação
+const CreateUserPayloadSchema = z.object({
+  name: z.string({
+    error: &quot;O campo nome é obrigatório.&quot;, // mensagem se não vier ou não for texto
+  }),
+  email: z.email({
+    error: &quot;O campo e-mail é obrigatório&quot;, // mensagem se não vier ou não for e-mail válido
+  }),
+  role: z.enum([&quot;CLIENT&quot;, &quot;OWNER&quot;, &quot;MANAGER&quot;]), // só aceita esses valores
+});
+
+async function CreateUserHandler(request: Request, response: Response) {
+  // valida o body sem lançar erro: retorna { success, data } ou { success, error }
+  const payload = CreateUserPayloadSchema.safeParse(request.body);
+
+  // se a validação falhou, responde com os erros encontrados
+  if (!payload.success)
+    return response.status(400).send({
+      status: 400,
+      code: &quot;INVALID_PAYLOAD&quot;,
+      cause: payload.error.issues, // lista com cada campo que deu erro
+    });
+
+  // gera um id e monta o usuário com os dados validados
+  const id = randomUUID();
+  const created: User = { ...payload.data, id };
+
+  // salva na lista
+  users.push(created);
+
+  // 201 = criado com sucesso, devolve o usuário criado
+  return response.status(201).send(created);
+}
+</code></pre></section>
+<section class="step"><h2 class="section-title">6. Listar usuários (GET /users)</h2><pre><code class="language-ts">async function FindManyUserHandler(request: Request, response: Response) {
+  // devolve a lista inteira (status 200 é o padrão)
+  return response.send(users);
+}
+</code></pre></section>
+<section class="step"><h2 class="section-title">7. Buscar usuário por id (GET /users/:id)</h2><pre><code class="language-ts">// regras de validação dos parâmetros da URL (o :id)
+const FindUserParamSchema = z.object({
+  id: z.string(),
+});
+
+async function FindUserByIdHandler(request: Request, response: Response) {
+  // valida os parâmetros da URL
+  const params = FindUserParamSchema.safeParse(request.params);
+
+  if (!params.success)
+    return response.status(400).send({
+      status: 400,
+      code: &quot;INVALID_PARAMETER&quot;,
+      cause: params.error.issues,
+    });
+
+  // procura o usuário pelo id
+  const exist = users.find((u) =&gt; u.id === params.data.id);
+
+  // se não achou, responde 404
+  if (!exist)
+    return response.status(404).send({
+      status: 404,
+      code: &quot;NOT_FOUND&quot;,
+      cause: &quot;User not found&quot;,
+    });
+
+  // achou, devolve o usuário
+  return response.status(200).send(exist);
+}
+</code></pre></section>
+<section class="step"><h2 class="section-title">8. Atualizar usuário (PATCH /users/:id)</h2><pre><code class="language-ts">// mesmas regras do create, mas todos os campos são opcionais
+// (no PATCH o cliente manda só o que quer alterar)
+const UpdateUserPayloadSchema = z.object({
+  name: z
+    .string({
+      error: &quot;O campo nome é obrigatório.&quot;,
+    })
+    .optional(),
+  email: z
+    .email({
+      error: &quot;O campo e-mail é obrigatório&quot;,
+    })
+    .optional(),
+  role: z.enum([&quot;CLIENT&quot;, &quot;OWNER&quot;, &quot;MANAGER&quot;]).optional(),
+});
+
+async function UpdateUserHandler(request: Request, response: Response) {
+  // valida o id da URL e o body ao mesmo tempo
+  const params = FindUserParamSchema.safeParse(request.params);
+  const payload = UpdateUserPayloadSchema.safeParse(request.body);
+
+  // se o id da URL for inválido, responde com erro de parâmetro
+  if (!params.success)
+    return response.status(400).send({
+      status: 400,
+      code: &quot;INVALID_PARAMETER&quot;,
+      cause: params.error.issues,
+    });
+
+  // se o body for inválido, responde com erro de payload
+  if (!payload.success)
+    return response.status(400).send({
+      status: 400,
+      code: &quot;INVALID_PAYLOAD&quot;,
+      cause: payload.error.issues,
+    });
+
+  // procura o usuário pelo id
+  const exist = users.find((u) =&gt; u.id === params.data.id);
+
+  if (!exist)
+    return response.status(404).send({
+      status: 404,
+      code: &quot;NOT_FOUND&quot;,
+      cause: &quot;User not found&quot;,
+    });
+
+  // monta o usuário atualizado campo a campo:
+  // se o campo veio no body usa o novo, se não veio (??) mantém o antigo
+  const updated: User = {
+    ...exist,
+    name: payload.data.name ?? exist.name,
+    email: payload.data.email ?? exist.email,
+    role: payload.data.role ?? exist.role,
+  };
+
+  // recria a lista trocando só o usuário atualizado
+  users = users.map((u) =&gt; (u.id === updated.id ? updated : u));
+
+  return response.status(200).send(updated);
+}
+</code></pre></section>
+<section class="step"><h2 class="section-title">9. Deletar usuário (DELETE /users/:id)</h2><pre><code class="language-ts">async function DeleteUserHandler(request: Request, response: Response) {
+  const params = FindUserParamSchema.safeParse(request.params);
+
+  if (!params.success)
+    return response.status(400).send({
+      status: 400,
+      code: &quot;INVALID_PARAMETER&quot;,
+      cause: params.error.issues,
+    });
+
+  const exist = users.find((u) =&gt; u.id === params.data.id);
+
+  if (!exist)
+    return response.status(404).send({
+      status: 404,
+      code: &quot;NOT_FOUND&quot;,
+      cause: &quot;User not found&quot;,
+    });
+
+  // recria a lista sem o usuário removido
+  users = users.filter((u) =&gt; u.id !== params.data.id);
+
+  // 204 = deu certo e não tem conteúdo para devolver
+  return response.status(204).send();
+}
+</code></pre></section>
+<section class="step"><h2 class="section-title">10. Agrupar as rotas</h2><pre><code class="language-ts">// função que registra todas as rotas de usuário no servidor
+// o Fastify chama ela passando a instância do servidor
+export async function UserRoutes(route: FastifyInstance) {
+  route.post(&quot;/users&quot;, CreateUserHandler); // criar
+  route.get(&quot;/users&quot;, FindManyUserHandler); // listar
+  route.get(&quot;/users/:id&quot;, FindUserByIdHandler); // buscar por id
+  route.patch(&quot;/users/:id&quot;, UpdateUserHandler); // atualizar
+  route.delete(&quot;/users/:id&quot;, DeleteUserHandler); // deletar
+}
+</code></pre></section>
+<section class="step"><h2 class="section-title">11. Registrar as rotas no server.ts</h2><p>No <code>server.ts</code>, importe as rotas e registre <strong>antes</strong> do <code>server.listen(...)</code>:</p>
+<pre><code class="language-ts">// importa o grupo de rotas de usuário
+import { UserRoutes } from &quot;./routes&quot;;
+
+// registra as rotas no servidor
+server.register(UserRoutes);
+</code></pre></section>
+<section class="step"><h2 class="section-title">12. Testar: criar usuário</h2><pre><code class="language-bash">curl -X POST http://localhost:3333/users \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;name&quot;: &quot;Maria&quot;, &quot;email&quot;: &quot;maria@email.com&quot;, &quot;role&quot;: &quot;CLIENT&quot;}'
+</code></pre>
+<p>Resposta de sucesso com status <code>201</code>.</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;Maria&quot;,
+  &quot;email&quot;: &quot;maria@email.com&quot;,
+  &quot;role&quot;: &quot;CLIENT&quot;,
+  &quot;id&quot;: &quot;e7f20e26-9211-497b-ab45-894e302e8019&quot;
+}
+</code></pre>
+<p>O <code>id</code> é gerado na hora, então cada usuário criado recebe um diferente.</p>
+<p>Erro: body vazio (status <code>400</code>):</p>
+<pre><code class="language-bash">curl -X POST http://localhost:3333/users \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{}'
+</code></pre>
+<pre><code class="language-json">{
+  &quot;status&quot;: 400,
+  &quot;code&quot;: &quot;INVALID_PAYLOAD&quot;,
+  &quot;cause&quot;: [
+    {
+      &quot;expected&quot;: &quot;string&quot;,
+      &quot;code&quot;: &quot;invalid_type&quot;,
+      &quot;path&quot;: [&quot;name&quot;],
+      &quot;message&quot;: &quot;O campo nome é obrigatório.&quot;
+    },
+    {
+      &quot;expected&quot;: &quot;string&quot;,
+      &quot;code&quot;: &quot;invalid_type&quot;,
+      &quot;path&quot;: [&quot;email&quot;],
+      &quot;message&quot;: &quot;O campo e-mail é obrigatório&quot;
+    },
+    {
+      &quot;code&quot;: &quot;invalid_value&quot;,
+      &quot;values&quot;: [&quot;CLIENT&quot;, &quot;OWNER&quot;, &quot;MANAGER&quot;],
+      &quot;path&quot;: [&quot;role&quot;],
+      &quot;message&quot;: &quot;Invalid option: expected one of \&quot;CLIENT\&quot;|\&quot;OWNER\&quot;|\&quot;MANAGER\&quot;&quot;
+    }
+  ]
+}
+</code></pre>
+<p>Cada item do <code>cause</code> é um campo com problema: o <code>path</code> diz qual campo e o <code>message</code> diz o motivo. O <code>role</code> sai com a mensagem padrão do Zod, em inglês, porque não tem <code>error</code> personalizado no schema.</p></section>
+<section class="step"><h2 class="section-title">13. Testar: atualizar usuário</h2><p>Use o <code>id</code> retornado na criação:</p>
+<pre><code class="language-bash">curl -X PATCH http://localhost:3333/users/e7f20e26-9211-497b-ab45-894e302e8019 \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;name&quot;: &quot;Maria Souza&quot;, &quot;role&quot;: &quot;MANAGER&quot;}'
+</code></pre>
+<p>Resposta de sucesso com status <code>200</code>.</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;Maria Souza&quot;,
+  &quot;email&quot;: &quot;maria@email.com&quot;,
+  &quot;role&quot;: &quot;MANAGER&quot;,
+  &quot;id&quot;: &quot;e7f20e26-9211-497b-ab45-894e302e8019&quot;
+}
+</code></pre>
+<p>Só o <code>name</code> e o <code>role</code> mudaram. O <code>email</code> continua o mesmo porque não foi enviado.</p>
+<p>Erro: e-mail inválido (status <code>400</code>):</p>
+<pre><code class="language-bash">curl -X PATCH http://localhost:3333/users/e7f20e26-9211-497b-ab45-894e302e8019 \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;email&quot;: &quot;maria&quot;}'
+</code></pre>
+<pre><code class="language-json">{
+  &quot;status&quot;: 400,
+  &quot;code&quot;: &quot;INVALID_PAYLOAD&quot;,
+  &quot;cause&quot;: [
+    {
+      &quot;origin&quot;: &quot;string&quot;,
+      &quot;code&quot;: &quot;invalid_format&quot;,
+      &quot;format&quot;: &quot;email&quot;,
+      &quot;pattern&quot;: &quot;/^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$/&quot;,
+      &quot;path&quot;: [&quot;email&quot;],
+      &quot;message&quot;: &quot;O campo e-mail é obrigatório&quot;
+    }
+  ]
+}
+</code></pre>
+<p>O <code>pattern</code> é a regex que o Zod usa para validar e-mail.</p>
+<p>Erro: usuário não existe (status <code>404</code>):</p>
+<pre><code class="language-bash">curl -X PATCH http://localhost:3333/users/b4a1000a-5a10-4633-8a00-7d5821abaca7 \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;name&quot;: &quot;Maria&quot;}'
+</code></pre>
+<pre><code class="language-json">{
+  &quot;status&quot;: 404,
+  &quot;code&quot;: &quot;NOT_FOUND&quot;,
+  &quot;cause&quot;: &quot;User not found&quot;
+}
+</code></pre></section>
+<section class="step"><h2 class="section-title">14. routes.ts completo</h2><pre><code class="language-ts">// importa só os tipos do Fastify (não precisa importar a função fastify aqui)
+import type { FastifyInstance, FastifyReply, FastifyRequest } from &quot;fastify&quot;;
+
+// gera IDs únicos (UUID) usando o módulo nativo do Node
+import { randomUUID } from &quot;node:crypto&quot;;
+
+// biblioteca de validação
+import { z } from &quot;zod&quot;;
+
+// formato de um usuário
+type User = {
+  id: string;
+  name: string;
+  email: string;
+  role: &quot;OWNER&quot; | &quot;CLIENT&quot; | &quot;MANAGER&quot;; // só aceita um desses três valores
+};
+
+// apelidos mais curtos para os tipos de requisição e resposta
+type Request = FastifyRequest;
+type Response = FastifyReply;
+
+// &quot;banco de dados&quot; em memória: uma lista de usuários
+// os dados somem toda vez que o servidor reinicia
+let users: User[] = [];
+
+// regras de validação do corpo da requisição de criação
+const CreateUserPayloadSchema = z.object({
+  name: z.string({
+    error: &quot;O campo nome é obrigatório.&quot;, // mensagem se não vier ou não for texto
+  }),
+  email: z.email({
+    error: &quot;O campo e-mail é obrigatório&quot;, // mensagem se não vier ou não for e-mail válido
+  }),
+  role: z.enum([&quot;CLIENT&quot;, &quot;OWNER&quot;, &quot;MANAGER&quot;]), // só aceita esses valores
+});
+
+async function CreateUserHandler(request: Request, response: Response) {
+  // valida o body sem lançar erro: retorna { success, data } ou { success, error }
+  const payload = CreateUserPayloadSchema.safeParse(request.body);
+
+  // se a validação falhou, responde com os erros encontrados
+  if (!payload.success)
+    return response.status(400).send({
+      status: 400,
+      code: &quot;INVALID_PAYLOAD&quot;,
+      cause: payload.error.issues, // lista com cada campo que deu erro
+    });
+
+  // gera um id e monta o usuário com os dados validados
+  const id = randomUUID();
+  const created: User = { ...payload.data, id };
+
+  // salva na lista
+  users.push(created);
+
+  // 201 = criado com sucesso, devolve o usuário criado
+  return response.status(201).send(created);
+}
+
+async function FindManyUserHandler(request: Request, response: Response) {
+  // devolve a lista inteira (status 200 é o padrão)
+  return response.send(users);
+}
+
+// regras de validação dos parâmetros da URL (o :id)
+const FindUserParamSchema = z.object({
+  id: z.string(),
+});
+
+async function FindUserByIdHandler(request: Request, response: Response) {
+  // valida os parâmetros da URL
+  const params = FindUserParamSchema.safeParse(request.params);
+
+  if (!params.success)
+    return response.status(400).send({
+      status: 400,
+      code: &quot;INVALID_PARAMETER&quot;,
+      cause: params.error.issues,
+    });
+
+  // procura o usuário pelo id
+  const exist = users.find((u) =&gt; u.id === params.data.id);
+
+  // se não achou, responde 404
+  if (!exist)
+    return response.status(404).send({
+      status: 404,
+      code: &quot;NOT_FOUND&quot;,
+      cause: &quot;User not found&quot;,
+    });
+
+  // achou, devolve o usuário
+  return response.status(200).send(exist);
+}
+
+// mesmas regras do create, mas todos os campos são opcionais
+// (no PATCH o cliente manda só o que quer alterar)
+const UpdateUserPayloadSchema = z.object({
+  name: z
+    .string({
+      error: &quot;O campo nome é obrigatório.&quot;,
+    })
+    .optional(),
+  email: z
+    .email({
+      error: &quot;O campo e-mail é obrigatório&quot;,
+    })
+    .optional(),
+  role: z.enum([&quot;CLIENT&quot;, &quot;OWNER&quot;, &quot;MANAGER&quot;]).optional(),
+});
+
+async function UpdateUserHandler(request: Request, response: Response) {
+  // valida o id da URL e o body ao mesmo tempo
+  const params = FindUserParamSchema.safeParse(request.params);
+  const payload = UpdateUserPayloadSchema.safeParse(request.body);
+
+  // se o id da URL for inválido, responde com erro de parâmetro
+  if (!params.success)
+    return response.status(400).send({
+      status: 400,
+      code: &quot;INVALID_PARAMETER&quot;,
+      cause: params.error.issues,
+    });
+
+  // se o body for inválido, responde com erro de payload
+  if (!payload.success)
+    return response.status(400).send({
+      status: 400,
+      code: &quot;INVALID_PAYLOAD&quot;,
+      cause: payload.error.issues,
+    });
+
+  // procura o usuário pelo id
+  const exist = users.find((u) =&gt; u.id === params.data.id);
+
+  if (!exist)
+    return response.status(404).send({
+      status: 404,
+      code: &quot;NOT_FOUND&quot;,
+      cause: &quot;User not found&quot;,
+    });
+
+  // monta o usuário atualizado campo a campo:
+  // se o campo veio no body usa o novo, se não veio (??) mantém o antigo
+  const updated: User = {
+    ...exist,
+    name: payload.data.name ?? exist.name,
+    email: payload.data.email ?? exist.email,
+    role: payload.data.role ?? exist.role,
+  };
+
+  // recria a lista trocando só o usuário atualizado
+  users = users.map((u) =&gt; (u.id === updated.id ? updated : u));
+
+  return response.status(200).send(updated);
+}
+
+async function DeleteUserHandler(request: Request, response: Response) {
+  const params = FindUserParamSchema.safeParse(request.params);
+
+  if (!params.success)
+    return response.status(400).send({
+      status: 400,
+      code: &quot;INVALID_PARAMETER&quot;,
+      cause: params.error.issues,
+    });
+
+  const exist = users.find((u) =&gt; u.id === params.data.id);
+
+  if (!exist)
+    return response.status(404).send({
+      status: 404,
+      code: &quot;NOT_FOUND&quot;,
+      cause: &quot;User not found&quot;,
+    });
+
+  // recria a lista sem o usuário removido
+  users = users.filter((u) =&gt; u.id !== params.data.id);
+
+  // 204 = deu certo e não tem conteúdo para devolver
+  return response.status(204).send();
+}
+
+// função que registra todas as rotas de usuário no servidor
+// o Fastify chama ela passando a instância do servidor
+export async function UserRoutes(route: FastifyInstance) {
+  route.post(&quot;/users&quot;, CreateUserHandler); // criar
+  route.get(&quot;/users&quot;, FindManyUserHandler); // listar
+  route.get(&quot;/users/:id&quot;, FindUserByIdHandler); // buscar por id
+  route.patch(&quot;/users/:id&quot;, UpdateUserHandler); // atualizar
+  route.delete(&quot;/users/:id&quot;, DeleteUserHandler); // deletar
+}
+</code></pre></section>
+<section class="step"><h2 class="section-title">15. server.ts completo</h2><pre><code class="language-ts">// importa a função que cria a instância do Fastify
+import fastify from &quot;fastify&quot;;
+
+// importa o grupo de rotas de usuário
+import { UserRoutes } from &quot;./routes&quot;;
+
+// cria o servidor
+const server = fastify();
+
+// configurações de onde o servidor vai escutar
+const options = {
+  host: &quot;0.0.0.0&quot;, // aceita conexões de qualquer IP (não só localhost)
+  port: 3333, // porta do servidor
+};
+
+// função chamada quando o servidor termina de subir (ou falha)
+function handler(error: Error | null, address: string): void {
+  // se deu erro ao subir, encerra o processo com código de falha
+  if (error) return process.exit(1);
+
+  // se subiu certo, mostra o endereço no terminal
+  console.log(&quot;Server listen on &quot; + address);
+}
+
+// primeira rota: responde requisições GET na raiz &quot;/&quot;
+server.get(&quot;/&quot;, function (request, response) {
+  // mostra no terminal algumas informações da requisição
+  console.log(&quot;Request ID: &quot;, request.id); // identificador único da requisição
+  console.log(&quot;Request IP: &quot;, request.ip); // IP de quem fez a requisição
+  console.log(&quot;Request Method: &quot;, request.method); // método HTTP (GET, POST...)
+
+  // envia a resposta para o cliente
+  return response.send(&quot;Hello World!&quot;);
+});
+
+// registra as rotas de usuário
+server.register(UserRoutes);
+
+// inicia o servidor com as opções e a função de retorno
+// (as rotas precisam ser registradas antes dessa linha)
+server.listen(options, handler);
+</code></pre></section>
+<section class="terms"><h2 class="section-title">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8m-8 4h8m-8 4h4"/></svg>
+Termos
+</h2><table>
+<thead>
+<tr>
+<th>Termo</th>
+<th>O que é</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Corpo da requisição</td>
+<td>Parte do pedido que carrega dados, como o JSON de cadastro.</td>
+</tr>
+<tr>
+<td>Parâmetro de caminho</td>
+<td>Valor extraído de um trecho da URL, como <code>:id</code>.</td>
+</tr>
+<tr>
+<td>Schema</td>
+<td>Definição do formato e das regras que um dado precisa atender. Evite “tipo TypeScript” quando falar da checagem em execução.</td>
+</tr>
+<tr>
+<td><code>safeParse</code></td>
+<td>Método do Zod que devolve sucesso com dados validados ou falha com os problemas.</td>
+</tr>
+<tr>
+<td>CRUD</td>
+<td>Conjunto de operações de criar, consultar, atualizar e remover.</td>
+</tr>
+<tr>
+<td>UUID</td>
+<td>Identificador gerado para localizar um registro nas rotas de consulta e alteração.</td>
+</tr>
+</tbody>
+</table></section>
+<section class="quiz"><h2 class="section-title">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+Confira se você entendeu
+</h2>
+<fieldset>
+  <legend><span class="number">1.</span> Uma requisição de cadastro vem com role igual a ADMIN. Em que ponto ela para?</legend>
+  <div class="choices"><button type="button" aria-pressed="false" data-correct="false">Na geração do UUID.</button>
+<button type="button" aria-pressed="false" data-correct="true">Na validação com safeParse.</button>
+<button type="button" aria-pressed="false" data-correct="false">Na consulta da lista.</button></div>
+  <p class="feedback" role="status" aria-live="polite"></p>
+  <p class="print-answer">O schema aceita CLIENT, OWNER ou MANAGER. O handler responde 400 antes de guardar o registro.</p>
+</fieldset>
+
+<fieldset>
+  <legend><span class="number">2.</span> Você quer mudar só o perfil de Marcos. Qual pedido preserva nome e e-mail?</legend>
+  <div class="choices"><button type="button" aria-pressed="false" data-correct="true">PATCH /users/&lt;id&gt; com {&quot;role&quot;:&quot;MANAGER&quot;}.</button>
+<button type="button" aria-pressed="false" data-correct="false">POST /users com {&quot;role&quot;:&quot;MANAGER&quot;}.</button>
+<button type="button" aria-pressed="false" data-correct="false">GET /users/&lt;id&gt;.</button></div>
+  <p class="feedback" role="status" aria-live="polite"></p>
+  <p class="print-answer">O PATCH usa o ID do usuário e aceita enviar só os campos que devem ser atualizados.</p>
+</fieldset>
+
+<fieldset>
+  <legend><span class="number">3.</span> A API respondeu 204 depois da exclusão. Onde está o JSON do usuário removido?</legend>
+  <div class="choices"><button type="button" aria-pressed="false" data-correct="false">No corpo da resposta.</button>
+<button type="button" aria-pressed="false" data-correct="false">Dentro de cause.</button>
+<button type="button" aria-pressed="false" data-correct="true">A resposta vem com corpo vazio.</button></div>
+  <p class="feedback" role="status" aria-live="polite"></p>
+  <p class="print-answer">204 significa que a operação foi concluída e a resposta não carrega conteúdo.</p>
+</fieldset></section>
+<section class="sources"><h2 class="section-title">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zM12 6v15"/></svg>
+Fontes
+</h2><ul>
+<li>Próxima leitura. <a href="https://zod.dev/basics">Zod · Basic usage</a></li>
+<li><a href="https://fastify.dev/docs/latest/Reference/Routes/">Fastify · Routes</a></li>
+</ul></section>
+<footer><nav aria-label="Aulas e formatos"><a href="../../index.html">Índice das aulas</a> <a href="https://github.com/jhollyfer/cts/blob/completo/aulas/002-criando-primeiras-rotas.md">Versão Markdown</a> <a href="../001-configurando-primeiro-servidor/lesson.html">Aula 1</a> <a href="../003-contrato-http-da-crud-api/lesson.html">Aula 3</a></nav></footer>
+</main>
+<script>
+document.querySelectorAll(".choices button").forEach((button) => {
+  button.addEventListener("click", () => {
+    const question = button.closest("fieldset");
+    question.querySelectorAll("button").forEach((option) => {
+      option.removeAttribute("data-state");
+      option.setAttribute("aria-pressed", "false");
+    });
+    const correct = button.dataset.correct === "true";
+    button.dataset.state = correct ? "right" : "wrong";
+    button.setAttribute("aria-pressed", "true");
+    const reasoning = question.querySelector(".print-answer").textContent;
+    question.querySelector(".feedback").textContent =
+      (correct ? "Correto. " : "Incorreto. ") + reasoning;
+  });
+});
+</script>
+</body>
+</html>
