@@ -24,7 +24,7 @@ Estude as duas aulas e refaça os exemplos de cada uma.
 
 ### Prepare o projeto
 
-Se você recebeu um ZIP, extraia os arquivos e abra a pasta no Zed. No Windows, use o Git Bash. Para colar um comando nele, use `Shift + Insert`. Confira se Git, Node.js e npm estão disponíveis.
+No Windows, abra o Git Bash na pasta onde quer guardar o projeto. Para colar um comando, use `Shift + Insert`. Confira se Git, Node.js e npm estão disponíveis.
 
 ```bash
 git --version
@@ -32,7 +32,28 @@ node --version
 npm --version
 ```
 
-Se o pnpm ainda não estiver instalado, rode `npm install --global pnpm`. Depois, abra o terminal na pasta que contém o `package.json` e rode `pnpm install`.
+Se o pnpm ainda não estiver instalado, rode `npm install --global pnpm`.
+
+Na pasta onde quer guardar o projeto, remova a cópia antiga de `cts`, se houver. O comando abaixo apaga a pasta e todo o conteúdo dela. Guarde em outro lugar os arquivos que quiser manter.
+
+```bash
+rm -rf cts
+```
+
+Clone a branch `main` do repositório da prova.
+
+```bash
+git clone -b main https://github.com/jhollyfer/cts.git
+```
+
+Entre na pasta `cts` e instale as dependências.
+
+```bash
+cd cts
+pnpm install
+```
+
+Abra a pasta `cts` no Zed para fazer a prova.
 
 ## O que completar no projeto
 
