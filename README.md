@@ -19,8 +19,8 @@ Complete o CRUD de tarefas no projeto entregue pelo professor. Use o CRUD de usu
 
 Estude as duas aulas e refaça os exemplos de cada uma.
 
-1. [Aula 1 · Sua primeira rota com Fastify](aulas/001-configurando-primeiro-servidor.md). Revise como iniciar o Fastify e conferir a resposta a uma requisição. [Versão interativa](lessons/001-configurando-primeiro-servidor/lesson.html)
-2. [Aula 2 · Rotas e validação de dados com Zod](aulas/002-criando-primeiras-rotas.md). Revise o CRUD de usuários, a diferença entre `body` e `params` e o uso de `safeParse`. [Versão interativa](lessons/002-criando-primeiras-rotas/lesson.html)
+1. Revise como iniciar o Fastify e conferir a resposta a uma requisição. [Aula 1 · Sua primeira rota com Fastify](https://jhollyfer.github.io/cts/lessons/001-configurando-primeiro-servidor/lesson.html)
+2. Revise o CRUD de usuários, a diferença entre `body` e `params` e o uso de `safeParse`. [Aula 2 · Rotas e validação de dados com Zod](https://jhollyfer.github.io/cts/lessons/002-criando-primeiras-rotas/lesson.html)
 
 ### Prepare o projeto
 
